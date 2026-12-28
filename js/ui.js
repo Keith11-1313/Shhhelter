@@ -514,16 +514,14 @@ const UI = {
         chance = Math.max(5, Math.min(95, chance));
         meta = `<span class="choice-chance ${chance > 60 ? 'good' : chance > 35 ? 'mid' : 'bad'}">${chance}% (${choice.stat.toUpperCase()})</span>`;
       }
-      if (choice.requiresWeapon && !Character.getEquippedWeapon(GameEngine.state.character)) {
-        meta += `<span class="choice-req text-danger">${icon('warning')} Needs weapon</span>`;
-      }
       if (choice.cost) {
-        const has = Character.hasItem(GameEngine.state.character, choice.cost);
+        const has = Character.canAffordItems(GameEngine.state.character, { [choice.cost]: 1 });
         meta += `<span class="choice-req ${has ? '' : 'text-danger'}">Costs: ${DATA.items[choice.cost]?.name || choice.cost}</span>`;
       }
       if (choice.apCost) meta += `<span class="ap-cost">+${choice.apCost} AP</span>`;
-      const disabled = (choice.requiresWeapon && !Character.getEquippedWeapon(GameEngine.state.character)) ||
-        (choice.cost && !Character.hasItem(GameEngine.state.character, choice.cost));
+      const requirement = GameEngine.getChoiceRequirement(choice);
+      const disabled = Boolean(requirement);
+      if (requirement) meta += `<span class="choice-req text-danger">${requirement}</span>`;
       html += `
         <button class="choice-btn ${choice.safe ? 'safe' : ''}" onclick="UI.resolveChoice('${choice.id}')" ${disabled ? 'disabled' : ''}>
           <span class="choice-label">${choice.label}</span>
@@ -538,9 +536,9 @@ const UI = {
     const enc = this.encounterState;
     if (!enc) return;
     const result = GameEngine.resolveEncounterChoice(enc.locationId, enc.encounterId, choiceId);
-    this.encounterState = null;
     if (GameEngine.state.gameOver) { this.showGameOver(); return; }
-    if (!result.success) { this.showToast(result.reason, "error"); this.renderScavenge(); return; }
+    if (!result.success) { this.showToast(result.reason, "error"); this.renderEncounter(); return; }
+    this.encounterState = null;
 
     const modal = document.getElementById("result-modal");
     const overlay = document.getElementById("modal-overlay");

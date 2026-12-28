@@ -151,6 +151,33 @@ const tests = {
         Character.addItem(c, 'wood_x2');
         assert.equal(GameEngine.executeTrade('test', 0).success, true);
         assert.equal(Character.getResourceCount(c, 'wood'), 1);
+    },
+    '7': () => {
+        const { DATA, GameEngine, Character } = createGame();
+        const state = GameEngine.newGame();
+        state.character.inventory = [];
+        state.character.equipped = null;
+        const choice = { id: 'test', safe: true, apCost: 2, cost: 'energy_bar', requiresResource: 'rope', requiresWeapon: true };
+        DATA.encounters.test = { choices: [choice] };
+        function rejected() {
+            const before = JSON.stringify(state);
+            const result = GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test');
+            assert.equal(result.success, false);
+            assert.equal(JSON.stringify(state), before);
+        }
+        state.ap = 1;
+        rejected();
+        state.ap = 5;
+        rejected();
+        Character.addItem(state.character, 'energy_bar');
+        rejected();
+        Character.addItem(state.character, 'rope');
+        rejected();
+        choice.requiresWeapon = false;
+        assert.equal(GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test').success, true);
+        assert.equal(state.ap, 3);
+        assert.equal(Character.hasItem(state.character, 'energy_bar'), false);
+        assert.equal(Character.getResourceCount(state.character, 'rope'), 1);
     }
 };
 

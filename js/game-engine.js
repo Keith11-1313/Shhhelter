@@ -406,30 +406,33 @@ const GameEngine = {
         };
     },
 
+    getChoiceRequirement(choice) {
+        const character = this.state.character;
+        if (choice.apCost && !this.canSpendAP(choice.apCost)) return "Not enough AP.";
+        if (choice.cost && !Character.canAffordItems(character, { [choice.cost]: 1 })) {
+            return `Requires ${DATA.items[choice.cost]?.name || choice.cost}.`;
+        }
+        if (choice.requiresWeapon && !Character.getEquippedWeapon(character)) return "You need a weapon!";
+        if (choice.requiresResource) {
+            const costs = typeof choice.requiresResource === "string"
+                ? { [choice.requiresResource]: 1 } : choice.requiresResource;
+            if (!Character.canAfford(character, costs)) return "Not enough resources.";
+        }
+        return null;
+    },
+
     resolveEncounterChoice(locationId, encounterId, choiceId) {
         const location = this.getLocation(locationId);
         const encounter = DATA.encounters[encounterId];
-        const choice = encounter.choices.find(c => c.id === choiceId);
+        const choice = encounter?.choices.find(c => c.id === choiceId);
         if (!choice) return { success: false, reason: "Invalid choice" };
 
         const result = { success: true, outcome: "", loot: [], damage: 0, infection: 0, sanity: 0 };
 
-        // Extra AP cost
-        if (choice.apCost && !this.canSpendAP(choice.apCost)) {
-            return { success: false, reason: "Not enough AP" };
-        }
+        const requirement = this.getChoiceRequirement(choice);
+        if (requirement) return { success: false, reason: requirement };
         if (choice.apCost) this.spendAP(choice.apCost);
-
-        // Item cost
-        if (choice.cost && !Character.hasItem(this.state.character, choice.cost)) {
-            return { success: false, reason: `Requires ${DATA.items[choice.cost]?.name || choice.cost}` };
-        }
-        if (choice.cost) Character.removeItem(this.state.character, choice.cost);
-
-        // Weapon requirement
-        if (choice.requiresWeapon && !Character.getEquippedWeapon(this.state.character)) {
-            return { success: false, reason: "You need a weapon!" };
-        }
+        if (choice.cost) Character.consumeItems(this.state.character, { [choice.cost]: 1 });
 
         // Safe retreat
         if (choice.safe) {
