@@ -507,11 +507,7 @@ const UI = {
     for (const choice of encounter.choices) {
       let meta = "";
       if (choice.stat) {
-        const statVal = Character.getStatWithMutations(GameEngine.state.character, choice.stat);
-        let chance = (100 - choice.baseDifficulty) + (statVal * 5);
-        const weapon = Character.getEquippedWeapon(GameEngine.state.character);
-        if (choice.stat === "strength" && weapon) chance += weapon.combatBonus || 0;
-        chance = Math.max(5, Math.min(95, chance));
+        const chance = GameEngine.getChoiceOdds(choice).chance;
         meta = `<span class="choice-chance ${chance > 60 ? 'good' : chance > 35 ? 'mid' : 'bad'}">${chance}% (${choice.stat.toUpperCase()})</span>`;
       }
       if (choice.cost) {

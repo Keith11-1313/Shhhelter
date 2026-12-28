@@ -178,6 +178,35 @@ const tests = {
         assert.equal(state.ap, 3);
         assert.equal(Character.hasItem(state.character, 'energy_bar'), false);
         assert.equal(Character.getResourceCount(state.character, 'rope'), 1);
+    },
+    '8': () => {
+        const { DATA, GameEngine, Math } = createGame();
+        const state = GameEngine.newGame();
+        const c = state.character;
+        c.stats.strength = 4;
+        c.stats.dexterity = 4;
+        c.infection = 10;
+        DATA.mutationTiers = [{ threshold: 0, effect: { scavengeBonus: 7, combatBonus: 4 } }];
+        c.equipped = 'test_equipment';
+        c.inventory = [
+            { id: 'test_equipment', type: 'weapon', isGun: true, ammoType: 'test_supply', ammoPerShot: 2, combatBonus: 12, noAmmoBonus: 3 },
+            { id: 'test_ammo', type: 'ammo', ammoType: 'test_supply', amount: 2 },
+            { id: 'flashlight', scavengeBonus: 10 },
+            { id: 'lockpick', scavengeBonus: 15 }
+        ];
+        const choice = { id: 'test', stat: 'strength', baseDifficulty: 90 };
+        DATA.encounters.test = { choices: [choice] };
+        const before = JSON.stringify(c.inventory);
+        assert.equal(GameEngine.getChoiceOdds(choice).chance, 53);
+        assert.equal(GameEngine.getChoiceOdds({ stat: 'dexterity', baseDifficulty: 90 }).chance, 62);
+        assert.equal(JSON.stringify(c.inventory), before);
+        Math.random = () => 0.52;
+        assert.equal(GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test').outcome, 'success');
+        assert.ok(state.log.at(-1).text.includes('53% chance'));
+        assert.equal(GameEngine.getChoiceOdds(choice).chance, 44);
+        Math.random = () => 0.45;
+        assert.equal(GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test').outcome, 'failure');
+        assert.ok(state.log.at(-1).text.includes('44% chance'));
     }
 };
 

@@ -406,6 +406,43 @@ const GameEngine = {
         };
     },
 
+    getChoiceOdds(choice) {
+        let chance = 50;
+        let ammo = null;
+        if (choice.stat) {
+            const character = this.state.character;
+            const statValue = Character.getStatWithMutations(character, choice.stat);
+            chance = (100 - choice.baseDifficulty) + (statValue * 5);
+            const weapon = Character.getEquippedWeapon(character);
+            if (choice.stat === "strength" && weapon) {
+                if (weapon.isGun && weapon.ammoType) {
+                    const amount = weapon.ammoPerShot || 1;
+                    if (Character.getAmmoCount(character, weapon.ammoType) >= amount) {
+                        ammo = { type: weapon.ammoType, amount };
+                        chance += weapon.combatBonus || 0;
+                    } else {
+                        chance += weapon.noAmmoBonus || 3;
+                    }
+                } else {
+                    chance += weapon.combatBonus || 0;
+                }
+            }
+            if (choice.stat === "dexterity") {
+                const flashlight = character.inventory.find(i => i.id === "flashlight");
+                if (flashlight) chance += flashlight.scavengeBonus || 0;
+                const lockpick = character.inventory.find(i => i.id === "lockpick");
+                if (lockpick) chance += lockpick.scavengeBonus || 0;
+            }
+            const tier = Character.getMutationTier(character);
+            if (tier && tier.effect) {
+                if (tier.effect.scavengeBonus) chance += tier.effect.scavengeBonus;
+                if (tier.effect.combatBonus && choice.stat === "strength") chance += tier.effect.combatBonus;
+            }
+            chance = Math.max(5, Math.min(95, chance));
+        }
+        return { chance, ammo };
+    },
+
     getChoiceRequirement(choice) {
         const character = this.state.character;
         if (choice.apCost && !this.canSpendAP(choice.apCost)) return "Not enough AP.";
@@ -452,44 +489,9 @@ const GameEngine = {
             return result;
         }
 
-        // Skill check
-        let successChance = 50;
-        if (choice.stat) {
-            const statValue = Character.getStatWithMutations(this.state.character, choice.stat);
-            successChance = (100 - choice.baseDifficulty) + (statValue * 5);
-
-            // Equipment bonuses
-            const weapon = Character.getEquippedWeapon(this.state.character);
-            if (choice.stat === "strength" && weapon) {
-                // Handle guns and ammo
-                if (weapon.isGun && weapon.ammoType) {
-                    const hasAmmo = Character.getAmmoCount(this.state.character, weapon.ammoType) >= (weapon.ammoPerShot || 1);
-                    if (hasAmmo) {
-                        Character.consumeAmmo(this.state.character, weapon.ammoType, weapon.ammoPerShot || 1);
-                        successChance += weapon.combatBonus || 0;
-                    } else {
-                        successChance += weapon.noAmmoBonus || 3;
-                    }
-                } else {
-                    successChance += weapon.combatBonus || 0;
-                }
-            }
-            if (choice.stat === "dexterity") {
-                const flashlight = this.state.character.inventory.find(i => i.id === "flashlight");
-                if (flashlight) successChance += flashlight.scavengeBonus || 0;
-                const lockpick = this.state.character.inventory.find(i => i.id === "lockpick");
-                if (lockpick) successChance += lockpick.scavengeBonus || 0;
-            }
-
-            // Mutation bonuses
-            const tier = Character.getMutationTier(this.state.character);
-            if (tier && tier.effect) {
-                if (tier.effect.scavengeBonus) successChance += tier.effect.scavengeBonus;
-                if (tier.effect.combatBonus && choice.stat === "strength") successChance += tier.effect.combatBonus;
-            }
-
-            successChance = Math.max(5, Math.min(95, successChance));
-        }
+        const odds = this.getChoiceOdds(choice);
+        const successChance = odds.chance;
+        if (odds.ammo) Character.consumeAmmo(this.state.character, odds.ammo.type, odds.ammo.amount);
 
         const roll = Math.random() * 100;
         const succeeded = roll < successChance;
