@@ -318,3 +318,61 @@ button:focus-visible,a:focus-visible,summary:focus-visible,.nav-item:focus-visib
   .shelter-height { flex-direction: column; }
   .shelter-height button { padding: 4px 8px; }
 }
+
+/* Keep the main play choices visible and move secondary controls out of the way. */
+.nav-more { position: relative; display: flex; align-items: center; }
+.nav-more summary,.scene-tools summary,.scene-movement summary,.shelter-more > summary,
+.shelter-testing > summary,.home-journal summary {
+  cursor: pointer; color: #e5dfce; min-height: 44px; padding: 10px 12px;
+}
+.nav-more summary { list-style: none; display: flex; align-items: center; }
+.nav-more summary::after { content: ' ▾'; color: #d8a85f; }
+.nav-more:has(.active) > details > summary { color: var(--gold); }
+.nav-more ul {
+  position: absolute; z-index: 30; top: 100%; right: 0; min-width: 145px;
+  padding: 5px; list-style: none; background: #202a24; border: 1px solid #65705e;
+}
+.nav-more .nav-item { flex-direction: row; justify-content: flex-start; font-size: .9rem; }
+.home-panel { max-width: 760px; padding: 16px 0; }
+.home-kicker { color: #d8a85f; font-size: .85rem; }
+.home-panel h2 { font: 500 clamp(1.6rem, 4vw, 2.4rem) Georgia, serif; margin: 4px 0 18px; }
+.home-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.home-choices button {
+  min-height: 80px; text-align: left; display: grid; align-content: center; gap: 4px;
+  padding: 12px; color: #eee9d8; background: #293329; border: 1px solid #65705e;
+  border-radius: 4px; cursor: pointer;
+}
+.home-choices button:hover { border-color: #e3b76e; }
+.home-choices strong { font: 500 1.2rem Georgia, serif; }
+.home-choices span,.home-status,.home-journal p { color: #c8cbb9; font-size: .9rem; }
+.home-status { margin: 14px 0; }
+.home-journal,.shelter-more,.shelter-testing { border-top: 1px solid #45513f; }
+.shelter-more { margin-top: 10px; }
+#screen-dashboard > .screen-title,
+#screen-shelter > .screen-title,
+#screen-scavenge.explore-map-active > .screen-title,
+#screen-scavenge.explore-map-active #scavenge-content .location-grid,
+#screen-scavenge.explore-map-active #scavenge-content .location-card { display: none; }
+#screen-scavenge.explore-map-active .region-selector { margin-top: 10px; }
+.scene-tools { position: relative; }
+.scene-tools > div {
+  position: absolute; z-index: 8; right: 0; top: 100%; width: 165px;
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 6px; background: #202a24;
+  border: 1px solid #65705e;
+}
+.scene-movement[hidden] { display: none; }
+.scene-movement > .shelter-pad,.scene-movement > .shelter-height { margin: 8px; }
+.scene-movement > .town-movement[hidden] { display: none; }
+.shelter-controls { align-items: flex-start; }
+@media (max-width: 760px) {
+  .nav-list { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .nav-more { justify-content: center; }
+  .nav-more > details > summary { font-size: 11px; padding: 5px 1px; }
+  .nav-more ul { top: auto; bottom: 100%; }
+  .home-choices { grid-template-columns: 1fr; }
+  .home-choices button { min-height: 55px; }
+  .scene-movement .shelter-pad { display: grid; grid-template-columns: repeat(3,44px); grid-template-rows: repeat(3,44px); }
+  .scene-movement .shelter-height { flex-direction: column; }
+}
+
+#screen-scavenge:has(.town-view .scene-movement:not([hidden])) .region-selector { display: none; }

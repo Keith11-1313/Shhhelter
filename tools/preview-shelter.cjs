@@ -32,7 +32,11 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
     }throw Error('Town failed to load');};
     await waitTown();await delay(600);
     await ev("UI.showScreen('dashboard'); true");
-    if(!await ev("!document.querySelector('#screen-dashboard .town-view').hidden"))throw Error('Dashboard map missing');
+    if(!await ev("!!document.querySelector('#screen-dashboard .home-choices button') && document.querySelector('.town-view').hidden"))throw Error('Home choices missing');
+    await ev("document.querySelector('.nav-more details').open=true; document.querySelector('.nav-more [data-screen=character]').click(); true");
+    if(!await ev("UI.currentScreen==='character' && !document.querySelector('.nav-more details').open && document.querySelector('.town-view').hidden"))throw Error('More navigation failed');
+    await ev("document.querySelector('.nav-more details').open=true; document.querySelector('.nav-more [data-screen=log]').click(); true");
+    if(!await ev("UI.currentScreen==='log'"))throw Error('Journal navigation failed');
     await ev("UI.showScreen('scavenge'); true");
     await waitTown();await delay(300);
     const folder=path.resolve('design/town-review');fs.mkdirSync(folder,{recursive:true});
@@ -58,6 +62,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
         await ev("document.querySelectorAll('.town-locations button')["+index+"].click(); document.querySelector('.town-selection button').click(); true");
         await waitTown();await delay(150);
         if(region==='desolated_town' && index===0)await capture('store-'+width);
+          if(region==='desolated_town' && width===1366 && index>0)
+            await capture('interior-'+index+'-'+width);
         await ev("document.querySelector('[data-town=back]').click(); true");await waitTown();
       }
     }

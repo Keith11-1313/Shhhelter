@@ -6,11 +6,11 @@ export function createShelterViewer(loadAsset) {
   const element = document.createElement('section');
   element.className = 'world-panel shelter-view';
   element.innerHTML = `
-    <div class="shelter-test-tools">
+    <details class="shelter-testing"><summary>Test mode</summary><div class="shelter-test-tools">
       <p>Try shelter upgrades with temporary materials. Your normal save stays unchanged.</p>
       <button type="button" class="shelter-test-start">Start shelter test</button>
       <button type="button" class="shelter-test-refill" hidden>Refill test supplies &amp; AP</button>
-    </div>
+    </div></details>
     <div class="shelter-stage">
       <div class="shelter-view-label">Shelter / cutaway</div>
       <button type="button" class="shelter-reset">Reset view</button>
@@ -18,6 +18,7 @@ export function createShelterViewer(loadAsset) {
     </div>
     <div class="shelter-controls">
       <p class="shelter-hint">W A S D to move · Up / Down to change height · Drag to look</p>
+      <details class="scene-movement"><summary>Movement controls</summary>
       <div class="shelter-pad" aria-label="Move camera">
         <button type="button" data-move="forward" aria-label="Move forward">↑</button>
         <button type="button" data-move="left" aria-label="Move left">←</button>
@@ -27,7 +28,7 @@ export function createShelterViewer(loadAsset) {
       <div class="shelter-height" aria-label="Camera height">
         <button type="button" data-move="up" aria-label="Raise camera">Height +</button>
         <button type="button" data-move="down" aria-label="Lower camera">Height −</button>
-      </div>
+      </div></details>
     </div>`;
   const stage = element.querySelector('.shelter-stage');
   const status = element.querySelector('.shelter-status');

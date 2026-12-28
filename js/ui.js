@@ -7,11 +7,37 @@ const UI = {
   encounterState: null,
 
   init() {
+    this.simplifyNavigation();
     this.bindNavigation();
     this.bindTitleScreen();
     if (Storage.hasSave()) {
       document.getElementById("btn-continue").style.display = "block";
     }
+  },
+
+  simplifyNavigation() {
+    const nav = document.querySelector('.nav-list');
+    const more = document.createElement('li');
+    more.className = 'nav-more';
+    more.innerHTML = '<details><summary>More</summary><ul></ul></details>';
+    const list = more.querySelector('ul');
+    for (const id of ['character', 'log']) {
+      const item = nav.querySelector('[data-screen="' + id + '"]');
+      if (item) list.append(item);
+    }
+    nav.append(more);
+    for (const [id, label] of Object.entries({dashboard:'Home', scavenge:'Explore', inventory:'Bag'})) {
+      nav.querySelector('[data-screen="' + id + '"] .nav-label').textContent = label;
+    }
+    document.addEventListener('click', event => {
+      if (!more.contains(event.target)) more.querySelector('details').open = false;
+    });
+    more.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        more.querySelector('details').open = false;
+        more.querySelector('summary').focus();
+      }
+    });
   },
 
   bindNavigation() {
@@ -48,6 +74,8 @@ const UI = {
     const footer = document.querySelector(".topbar .sidebar-footer");
     if (endDay && footer) footer.appendChild(endDay);
     this.currentScreen = screenId;
+    const more = document.querySelector(".nav-more details");
+    if (more) more.open = false;
     document.querySelectorAll(".game-screen").forEach(s => s.classList.remove("active"));
     const screen = document.getElementById(`screen-${screenId}`);
     if (screen) {
@@ -132,57 +160,28 @@ const UI = {
   renderDashboard() {
     const s = GameEngine.state;
     const c = s.character;
-    const dash = document.getElementById("dashboard-content");
     const tier = Character.getMutationTier(c);
-    const mutationHtml = tier ? `
-      <div class="mutation-alert tier-${Math.floor(c.infection / 25)}">
-        <span class="mutation-icon">${icon('virus')}</span>
-        <div>
-          <strong>${tier.name}</strong>
-          <p>${tier.description}</p>
-        </div>
-      </div>` : "";
-
-    const wood = Character.getResourceCount(c, "wood");
-    const canPatch = s.ap >= 6 && wood >= 2 && s.shelter.windowsPatched < s.shelter.maxWindows;
-    const patchReason = s.shelter.windowsPatched >= s.shelter.maxWindows ? "All windows are boarded up" :
-      wood < 2 ? "Needs 2 Wood" : s.ap < 6 ? "Needs 6 AP" : "";
+    const recent = s.log.slice(-3).reverse();
+    const dash = document.getElementById('dashboard-content');
     dash.innerHTML = `
-      <div class="dashboard-grid">
-        <div class="dash-card dash-actions">
-          <h3>Actions</h3>
-          <button class="action-btn" onclick="UI.doAction('rest')" ${s.ap < 8 ? 'disabled' : ''}>
-            <span>${icon('moon')} Rest${s.ap < 8 ? '<small>Needs 8 AP</small>' : ''}</span> <span class="ap-cost">8 AP</span>
-          </button>
-          <button class="action-btn" onclick="UI.doAction('clean')" ${s.ap < 4 ? 'disabled' : ''}>
-            <span>${icon('tools')} Clear debris${s.ap < 4 ? '<small>Needs 4 AP</small>' : ''}</span> <span class="ap-cost">4 AP</span>
-          </button>
-          <button class="action-btn" onclick="UI.shelterAction('patch'); UI.showScreen('dashboard')" ${canPatch ? '' : 'disabled'}>
-            <span>${icon('grid')} Board up window${patchReason ? `<small>${patchReason}</small>` : ''}</span> <span class="ap-cost">6 AP / 2 Wood</span>
-          </button>
+      <section class="home-panel">
+        <p class="home-kicker">Day ${s.day} · ${s.timeOfDay === 'night' ? 'Night' : 'Daylight'}</p>
+        <h2>What will you do?</h2>
+        <div class="home-choices">
+          <button type="button" onclick="UI.showScreen('shelter')"><strong>Shelter</strong><span>Rest, build and craft</span></button>
+          <button type="button" onclick="UI.showScreen('scavenge')"><strong>Explore</strong><span>Visit nearby locations</span></button>
+          <button type="button" onclick="UI.showScreen('inventory')"><strong>Bag</strong><span>Use and manage supplies</span></button>
         </div>
-        <div class="dash-card dash-summary">
-          <h3>Shelter</h3>
-          <div class="stat-row"><span>Windows boarded</span><span class="stat-val">${s.shelter.windowsPatched}/${s.shelter.maxWindows}</span></div>
-          <div class="stat-row"><span>Raid risk</span><span class="stat-val">${s.shelter.raidRisk}%</span></div>
-          <div class="recent-log">
-            <h3>Recent journal</h3>
-            <div id="recent-log-entries"></div>
-          </div>
-        </div>
-      </div>
-      ${mutationHtml}
-    `;
-    const endDay = document.getElementById("end-day-button");
-    if (endDay) document.querySelector(".dash-actions").appendChild(endDay);
-    const logDiv = document.getElementById("recent-log-entries");
-    const recentLogs = s.log.slice(-5).reverse();
-    recentLogs.forEach(entry => {
-      const p = document.createElement("p");
-      p.className = "log-entry";
+        <p class="home-status">Windows ${s.shelter.windowsPatched}/${s.shelter.maxWindows} boarded · Raid risk ${s.shelter.raidRisk}%</p>
+        ${tier ? `<div class="mutation-alert"><strong>${tier.name}</strong><p>${tier.description}</p></div>` : ''}
+        <details class="home-journal"><summary>Recent activity</summary><div></div></details>
+      </section>`;
+    const log = dash.querySelector('.home-journal div');
+    for (const entry of recent) {
+      const p = document.createElement('p');
       p.textContent = entry.text;
-      logDiv.appendChild(p);
-    });
+      log.append(p);
+    }
   },
 
   doAction(action) {
@@ -335,7 +334,11 @@ const UI = {
           <span>${s.shelter.raidRisk}%</span>
         </div>
       </div>`;
-    container.innerHTML = statusHtml + actionsHtml + craftingHtml + upgradesHtml;
+    const expanded = new Set([...container.querySelectorAll('details.shelter-more[open]')].map(el => el.dataset.section));
+    container.innerHTML = statusHtml + actionsHtml +
+      `<details class="shelter-more" data-section="craft"><summary>Crafting</summary>${craftingHtml}</details>` +
+      `<details class="shelter-more" data-section="build"><summary>Build upgrades</summary>${upgradesHtml}</details>`;
+    container.querySelectorAll('details.shelter-more').forEach(el => { el.open = expanded.has(el.dataset.section); });
   },
 
   shelterAction(action, windowIndex) {

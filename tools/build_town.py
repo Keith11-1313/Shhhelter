@@ -1,4 +1,4 @@
-"""Build the selectable Philippine town map and its five cutaway interiors."""
+"""Build the Philippine region maps and their individually planned cutaway interiors."""
 import bpy, math, os, random, sys
 out=sys.argv[sys.argv.index("--")+1]
 os.makedirs(out,exist_ok=True)
@@ -7,6 +7,7 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 bpy.context.preferences.filepaths.save_version=0
 from scene_geometry import *
+from build_room_shell import build_shell
 rng=random.Random(706)
 soil=mat("Earth",(.19,.16,.10))
 rock=mat("Cliff rock",(.22,.24,.22))
@@ -228,74 +229,75 @@ def building(name,x,y,w,d,color,kind):
         lettering(g,sign_text,x,front-.25,z+2.19,.32,cream)
     g.finish("Place_"+name)
 
-g=Mesh()
-outline=[(-12,-9),(-10,-11),(10,-11),(13,-8),(13,8),(10,11),(-10,11),(-13,8),(-13,-7)]
-g.prism(outline,-1.7,-.22,rock)
-g.prism(outline,-.22,0,soil)
-g.prism([(x*.995,y*.995) for x,y in outline],0,.12,grass)
-drygrass=mat("Dry grass patches",(.32,.34,.15))
-darkgrass=mat("Damp grass patches",(.19,.27,.10))
-for i in range(80):
-    x=rng.uniform(-11.5,11.5);y=rng.uniform(-9.5,9.5)
-    if abs(y+2.1)<1.7:continue
-    r=rng.uniform(.18,.65)
-    poly=[(x+math.cos(a)*r*rng.uniform(.8,1.3),y+math.sin(a)*r*.62)
-          for a in [j*math.tau/7 for j in range(7)]]
-    g.prism(poly,.121,.125,rng.choice([drygrass,darkgrass]))
-# Faceted rock along the exposed island edge.
-for a,b in zip(outline,outline[1:]+outline[:1]):
-    length=math.hypot(b[0]-a[0],b[1]-a[1])
-    for j in range(max(1,int(length/.7))):
-        t=(j+.5)/max(1,int(length/.7))
-        x=a[0]+(b[0]-a[0])*t;y=a[1]+(b[1]-a[1])*t
-        g.lathe((x,y,-1.55),[(.28,0),(.42,.30),(.31,.78),(.18,1.10)],rng.choice([rock,blocks[2]]),6)
-        g.lathe((x*.988,y*.988,-.06),[(.21,0),(.26,.12),(.12,.21)],rng.choice([grass,darkgrass]),6)
-# A winding road, gutters, broken paving and standing water.
-roadline=[(-12,-2.8),(-7,-2.3),(-2,-1.9),(3,-2.6),(8,-1.9),(12,-.5)]
-for i in range(len(roadline)-1):
-    x,y=roadline[i];xx,yy=roadline[i+1]
-    g.prism([(x,y-1.15),(xx,yy-1.15),(xx,yy+1.15),(x,y+1.15)],.12,.16,road)
-    for k in range(5):
-        t=(k+.5)/5;cx=x+(xx-x)*t;cy=y+(yy-y)*t
-        for dy in (-1.35,1.35):
-            g.box((cx,cy+dy,.19),(.78,.30,.13),cap,.02)
-for x,y in [(-10,-1.9),(-4,-2.8),(2,-1.8),(8,-2.3)]:
-    g.prism([(x-.7,y),(x-.3,y-.22),(x+.7,y-.12),(x+.5,y+.17),(x-.5,y+.20)],.165,.172,puddle)
-places=[("convenience_store",-8,5.1,4.5,3.5,paint,"store"),
-        ("hospital_wing",0,6.0,5.1,3.5,blocks[1],"clinic"),
-        ("pharmacy",8,5.1,4.3,3.3,ochre,"shop"),
-        ("residential",-7,-6.2,4.6,3.5,plaster,"home"),
-        ("church",6.2,-6.5,5.0,3.7,blocks[1],"chapel")]
-for _,x,y,w,d,_,_ in places:
-    g.box((x,y-d/2-.85,.17),(w*.72,1.10,.10),tiles[1],.03)
-    for j in range(3):
-        yy=y-d/2-1.65-j*.48
-        if yy>-.5 or yy< -4:
-            g.box((x+(.08 if j%2 else -.08),yy,.16),(.85,.39,.075),cap,.025)
-for x,y in [(-11,7),(-11,3),(-4,8.8),(4,9),(11,7.5),(11,3.2),
-            (-11,-7.5),(-3,-8.8),(2,-9),(11,-8),(11,-4.5)]:
-    banana(g,x,y,.14,rng.uniform(.70,1.02))
-for x,y in [(-11,-4.7),(-9.8,1.2),(-5.2,2),(3.8,2),(9.9,1.5),(-4.2,-7.4),(3,-7.8),(10,-6.2)]:
-    for j in range(4):
-        xx=x+rng.uniform(-.38,.38);yy=y+rng.uniform(-.38,.38)
-        g.lathe((xx,yy,.14),[(.12,0),(.25,.18),(.18,.38),(.04,.48)],rng.choice([leaf,leaf2,darkgrass]),6)
-    for j in range(6):
-        xx=x+rng.uniform(-.5,.5);yy=y+rng.uniform(-.5,.5)
-        g.beam((xx,yy,.14),(xx+rng.uniform(-.12,.12),yy,.36),.025,leaf)
-for i in range(100):
-    x=rng.uniform(-11,11);y=rng.uniform(-9,9)
-    if abs(y+2.1)<1.6:continue
-    g.box((x,y,.15),(rng.uniform(.06,.22),rng.uniform(.06,.18),rng.uniform(.04,.12)),
-          rng.choice([rock,blocks[0],soil]),0,rng.random()*3)
-for x,y in [(-10.7,0),(-3.8,.3),(4,.5),(11,1.3)]:
-    g.beam((x,y,.15),(x,y,3.9),.14,wood2)
-    g.beam((x-.50,y,3.65),(x+.50,y,3.65),.09,wood)
-for a,b in zip([(-10.7,0),(-3.8,.3),(4,.5)],[(-3.8,.3),(4,.5),(11,1.3)]):
-    mid=((a[0]+b[0])/2,(a[1]+b[1])/2,3.35)
-    g.beam((*a,3.72),mid,.025,iron);g.beam(mid,(*b,3.72),.025,iron)
-g.finish("Town_Ground")
-for args in places:building(*args)
-save("town-map")
+if "--rooms-only" not in sys.argv:
+    g=Mesh()
+    outline=[(-12,-9),(-10,-11),(10,-11),(13,-8),(13,8),(10,11),(-10,11),(-13,8),(-13,-7)]
+    g.prism(outline,-1.7,-.22,rock)
+    g.prism(outline,-.22,0,soil)
+    g.prism([(x*.995,y*.995) for x,y in outline],0,.12,grass)
+    drygrass=mat("Dry grass patches",(.32,.34,.15))
+    darkgrass=mat("Damp grass patches",(.19,.27,.10))
+    for i in range(80):
+        x=rng.uniform(-11.5,11.5);y=rng.uniform(-9.5,9.5)
+        if abs(y+2.1)<1.7:continue
+        r=rng.uniform(.18,.65)
+        poly=[(x+math.cos(a)*r*rng.uniform(.8,1.3),y+math.sin(a)*r*.62)
+              for a in [j*math.tau/7 for j in range(7)]]
+        g.prism(poly,.121,.125,rng.choice([drygrass,darkgrass]))
+    # Faceted rock along the exposed island edge.
+    for a,b in zip(outline,outline[1:]+outline[:1]):
+        length=math.hypot(b[0]-a[0],b[1]-a[1])
+        for j in range(max(1,int(length/.7))):
+            t=(j+.5)/max(1,int(length/.7))
+            x=a[0]+(b[0]-a[0])*t;y=a[1]+(b[1]-a[1])*t
+            g.lathe((x,y,-1.55),[(.28,0),(.42,.30),(.31,.78),(.18,1.10)],rng.choice([rock,blocks[2]]),6)
+            g.lathe((x*.988,y*.988,-.06),[(.21,0),(.26,.12),(.12,.21)],rng.choice([grass,darkgrass]),6)
+    # A winding road, gutters, broken paving and standing water.
+    roadline=[(-12,-2.8),(-7,-2.3),(-2,-1.9),(3,-2.6),(8,-1.9),(12,-.5)]
+    for i in range(len(roadline)-1):
+        x,y=roadline[i];xx,yy=roadline[i+1]
+        g.prism([(x,y-1.15),(xx,yy-1.15),(xx,yy+1.15),(x,y+1.15)],.12,.16,road)
+        for k in range(5):
+            t=(k+.5)/5;cx=x+(xx-x)*t;cy=y+(yy-y)*t
+            for dy in (-1.35,1.35):
+                g.box((cx,cy+dy,.19),(.78,.30,.13),cap,.02)
+    for x,y in [(-10,-1.9),(-4,-2.8),(2,-1.8),(8,-2.3)]:
+        g.prism([(x-.7,y),(x-.3,y-.22),(x+.7,y-.12),(x+.5,y+.17),(x-.5,y+.20)],.165,.172,puddle)
+    places=[("convenience_store",-8,5.1,4.5,3.5,paint,"store"),
+            ("hospital_wing",0,6.0,5.1,3.5,blocks[1],"clinic"),
+            ("pharmacy",8,5.1,4.3,3.3,ochre,"shop"),
+            ("residential",-7,-6.2,4.6,3.5,plaster,"home"),
+            ("church",6.2,-6.5,5.0,3.7,blocks[1],"chapel")]
+    for _,x,y,w,d,_,_ in places:
+        g.box((x,y-d/2-.85,.17),(w*.72,1.10,.10),tiles[1],.03)
+        for j in range(3):
+            yy=y-d/2-1.65-j*.48
+            if yy>-.5 or yy< -4:
+                g.box((x+(.08 if j%2 else -.08),yy,.16),(.85,.39,.075),cap,.025)
+    for x,y in [(-11,7),(-11,3),(-4,8.8),(4,9),(11,7.5),(11,3.2),
+                (-11,-7.5),(-3,-8.8),(2,-9),(11,-8),(11,-4.5)]:
+        banana(g,x,y,.14,rng.uniform(.70,1.02))
+    for x,y in [(-11,-4.7),(-9.8,1.2),(-5.2,2),(3.8,2),(9.9,1.5),(-4.2,-7.4),(3,-7.8),(10,-6.2)]:
+        for j in range(4):
+            xx=x+rng.uniform(-.38,.38);yy=y+rng.uniform(-.38,.38)
+            g.lathe((xx,yy,.14),[(.12,0),(.25,.18),(.18,.38),(.04,.48)],rng.choice([leaf,leaf2,darkgrass]),6)
+        for j in range(6):
+            xx=x+rng.uniform(-.5,.5);yy=y+rng.uniform(-.5,.5)
+            g.beam((xx,yy,.14),(xx+rng.uniform(-.12,.12),yy,.36),.025,leaf)
+    for i in range(100):
+        x=rng.uniform(-11,11);y=rng.uniform(-9,9)
+        if abs(y+2.1)<1.6:continue
+        g.box((x,y,.15),(rng.uniform(.06,.22),rng.uniform(.06,.18),rng.uniform(.04,.12)),
+              rng.choice([rock,blocks[0],soil]),0,rng.random()*3)
+    for x,y in [(-10.7,0),(-3.8,.3),(4,.5),(11,1.3)]:
+        g.beam((x,y,.15),(x,y,3.9),.14,wood2)
+        g.beam((x-.50,y,3.65),(x+.50,y,3.65),.09,wood)
+    for a,b in zip([(-10.7,0),(-3.8,.3),(4,.5)],[(-3.8,.3),(4,.5),(11,1.3)]):
+        mid=((a[0]+b[0])/2,(a[1]+b[1])/2,3.35)
+        g.beam((*a,3.72),mid,.025,iron);g.beam(mid,(*b,3.72),.025,iron)
+    g.finish("Town_Ground")
+    for args in places:building(*args)
+    save("town-map")
 
 def region_map(name,places,ground,planting):
     bpy.ops.object.select_all(action="SELECT")
@@ -345,70 +347,40 @@ regional=[
         ("police_station",-7,5.5,5.3,3.8,blocks[1],"clinic"),
         ("army_tent",1,5.7,4.7,3.7,ochre,"tent"),
         ("supply_depot",6.5,-6.1,5.4,3.8,paint,"shop")],soil,False)]
-for region,buildings,ground,planting in regional:region_map(region,buildings,ground,planting)
+if "--rooms-only" not in sys.argv:
+    for region,buildings,ground,planting in regional:region_map(region,buildings,ground,planting)
+
+def curved_counter(g,x,y,r,start,end):
+    # Segmented timber counter with a rounded front and a thick worktop.
+    for i in range(12):
+        a=start+(end-start)*i/12;b=start+(end-start)*(i+1)/12
+        def arc(inner,outer):
+            return [(x+inner*math.cos(a),y+inner*math.sin(a)),
+                    (x+outer*math.cos(a),y+outer*math.sin(a)),
+                    (x+outer*math.cos(b),y+outer*math.sin(b)),
+                    (x+inner*math.cos(b),y+inner*math.sin(b))]
+        g.prism(arc(r-.30,r-.07),.04,.78,wood2 if i%3 else wood)
+        g.prism(arc(r-.38,r),.78,.91,wood if i%3 else edge)
 
 def room(name,kind):
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
-    g=Mesh()
-    g.box((0,0,-.20),(7.6,7.6,.38),mortar,.05)
-    for i in range(12):
-        for j in range(12):
-            x=-3.6+(i+.5)*.6;y=-3.6+(j+.5)*.6
-            g.box((x,y,.005),(.589,.589,.05),rng.choice(tiles))
-    g.finish("Floor")
-    for side in ("north","south","east","west"):
-        g=Mesh();horizontal=side in ("north","south")
-        sign=1 if side in ("north","east") else -1
-        def wallbox(u,z,w,h,mat,depth=.23,offset=0):
-            p=(u,sign*3.7+offset,z) if horizontal else (sign*3.7+offset,u,z)
-            sz=(w,depth,h) if horizontal else (depth,w,h)
-            g.box(p,sz,mat,.012)
-        if name=="army_tent":
-            wallbox(0,.48,7.2,.90,ochre,.08)
-            wallbox(0,2.45,7.2,.55,ochre,.08)
-            for u in (-3.5,-1.8,0,1.8,3.5):
-                wallbox(u,1.48,.07,2.9,wood2,.12)
-            g.finish("Wall_"+side.title(),side)
-            continue
-        for row in range(8):
-            for col in range(9):
-                u=-3.2+col*.8
-                if row in (3,4,5) and col in (2,3):continue
-                if row==7 and col in (1,6) and side in ("east","south"):continue
-                wallbox(u,row*.36+.18,.79,.35,rng.choice(blocks))
-        wallbox(0,2.91,7.2,.12,cap,.32)
-        for u in (-2,-.4):
-            wallbox(u,1.65,.10,1.2,wood2,.30)
-        for h in (1.24,1.62,2.0):
-            wallbox(-1.2,h,1.55,.12,wood,.08,-sign*.15)
-        if side in ("north","west"):wallbox(0,2.73,7.1,.12,wood2,.31,-sign*.05)
-        if side=="north":
-            # Exposed rafters and a torn strip of yero above the cutaway.
-            for x in (-3,-1.5,0,1.5,3):
-                g.beam((x,3.7,2.90),(x,3.08,3.02),.09,wood2)
-            for j in range(5):
-                x0=-3.5+j*1.4
-                if j==3:continue
-                verts=[(x0+k*1.4/12,y,3.04+(.03 if k%2 else 0))
-                       for y in (3.08,3.86) for k in range(13)]
-                g.add(verts,[(k,k+1,k+14,k+13) for k in range(12)],rust if j==1 else tin)
-        g.finish("Wall_"+side.title(),side)
+    build_shell(name,rng)
     g=Mesh()
     if kind=="store":
-        for x in (-2.4,-.8,.8,2.4):shelf(g,x,3.05,.04)
-        table(g,-1.5,.6,.04);chair(g,1.1,.4,.04,blue)
-        g.lathe((2.6,-2.5,.04),[(.35,0),(.4,.2),(.4,1),(.34,1.05)],blue,12)
+        for x in (-1.1,.4,1.9):shelf(g,x,3.05,.04)
+        curved_counter(g,-1.5,.05,1.12,math.pi,2*math.pi);chair(g,1.1,.4,.04,blue)
+        g.lathe((2.6,-1.35,.04),[(.35,0),(.4,.2),(.4,1),(.34,1.05)],blue,12)
         g.box((-.1,3.40,2.38),(2.5,.12,.46),wood2,.025)
         lettering(g,"SARI-SARI",-.1,3.32,2.23,.34,cream)
         for i in range(12):
             x=-3+i*.21
             g.box((x,3.40,2.08),(.15,.055,.23),[red,blue,ochre,cream][i%4])
     elif kind=="clinic":
-        for x in (-2.3,1.6):
-            g.box((x,1.9,.38),(1.32,2.25,.55),iron,.07)
-            g.box((x,1.9,.70),(1.22,2.12,.18),cream,.06)
-            g.box((x,2.6,.85),(.96,.42,.18),cloth,.06)
+        for x in (-2.3,2.1):
+            g.box((x,1.65,.38),(1.32,2.25,.55),iron,.07)
+            g.box((x,1.65,.70),(1.22,2.12,.18),cream,.06)
+            g.box((x,2.35,.85),(.96,.42,.18),cloth,.06)
         table(g,.2,-1.2,.04);shelf(g,-2.8,-1.3,.04)
         g.box((2.9,-2,.32),(.62,.62,.56),paint,.05)
         for y in (.5,2.8):
@@ -418,9 +390,9 @@ def room(name,kind):
         g.box((0,3.39,2.30),(.10,.05,.35),red)
         g.box((0,3.39,2.30),(.35,.05,.10),red)
     elif kind=="pharmacy":
-        for x in (-2.3,0,2.3):shelf(g,x,3.05,.04)
-        table(g,0,.2,.04)
-        for x in (-.3,.1,.45):g.lathe((x,.2,.90),[(.09,0),(.09,.25)],cream,8)
+        for x in (-1.9,-.4,1.1):shelf(g,x,3.05,.04)
+        curved_counter(g,0,.4,1.15,math.pi,2*math.pi)
+        for x in (-.3,.1,.45):g.lathe((x,-.55,.90),[(.09,0),(.09,.25)],cream,8)
         chair(g,-1.4,-1.1,.04,red)
         g.box((0,3.43,2.38),(1.9,.10,.43),paint,.025)
         lettering(g,"BOTIKA",0,3.36,2.22,.32,cream)

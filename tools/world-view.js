@@ -212,27 +212,18 @@ function sync(){
   if(screen!=='shelter')shelterViewer?.deactivate();
   document.querySelectorAll('.regional-panel').forEach(panel=>panel.hidden=true);
   const title=document.querySelector(`#screen-${screen} .screen-title`);
-  const town=['dashboard','scavenge','inventory','character','log'].includes(screen) &&
+  const town=screen==='scavenge' &&
     !!GameEngine.state?.currentRegion && !UI.encounterState && !UI.tradeState;
+  document.getElementById('screen-scavenge')?.classList.toggle('explore-map-active',!!town);
   if(town && townViewer && title){
     if(townViewer.element.nextElementSibling!==title)title.before(townViewer.element);
     stop();shelterViewer?.deactivate();townViewer.activate();return;
   }
   townViewer?.deactivate();
-  if(screen!=='shelter'){stop();return;}
-  if(screen==='shelter' && shelterViewer){
-    stop(); shelterViewer.activate(); return;
+  if(screen==='shelter' && shelterViewer && !document.hidden){
+    stop();shelterViewer.activate();return;
   }
-  shelterViewer?.deactivate();
-  const target=document.querySelector(`#screen-${screen} .world-panel:not(.town-view)`);
-  if(!target || document.hidden){stop();return;}
-  host=target.querySelector('.world-stage');
-  if(view!==screen){view=screen;yaw=-.22;pitch=.20;distance=['dashboard','scavenge'].includes(screen)?10:7;}
-  host.dataset.region=regionFiles[GameEngine.state?.currentRegion]||'town';
-  host.classList.toggle('world-loading',!models.has(host.dataset.region));
-  if(!init()){host.classList.add('world-fallback');return;}
-  if(renderer.domElement.parentElement!==host){observer.disconnect();host.prepend(renderer.domElement);observer.observe(host);}
-  resize();loadRegion(GameEngine.state?.currentRegion);updateLight();start();
+  shelterViewer?.deactivate();stop();
 }
 function panel(){
   const el=document.createElement('section');el.className='world-panel';
@@ -309,17 +300,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
   },()=>{audio.toggle();return audio.on;},entering=>audio.sceneEffect(entering==='enter'),
     {low,get:()=>quality,cycle:cycleQuality});
-  for(const id of ['dashboard','shelter','scavenge','inventory','character','log']){
-    const screen=document.getElementById(`screen-${id}`);
-    if(screen){
-      const view=id==='shelter'?shelterViewer.element:panel();
-      if(id==='scavenge'){
-        view.classList.add('regional-panel');
-        screen.querySelector('.screen-title').before(townViewer.element);
-      }
-      screen.querySelector('.screen-title').before(view);
-    }
-  }
+  const shelterScreen=document.getElementById('screen-shelter');
+  shelterScreen.querySelector('.screen-title').before(shelterViewer.element);
+  const exploreScreen=document.getElementById('screen-scavenge');
+  exploreScreen.querySelector('.screen-title').before(townViewer.element);
   document.querySelectorAll('.nav-item').forEach(item=>{item.tabIndex=0;item.setAttribute('role','button');item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click();}});});
   const original=UI.showScreen;
   UI.showScreen=function(...args){const result=original.apply(this,args);refresh();return result;};

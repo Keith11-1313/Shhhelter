@@ -1,6 +1,22 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const catalog=require('./scene-catalog.cjs');
+const plans=JSON.parse(fs.readFileSync(path.join(__dirname,'room-plans.json'),'utf8'));
+const outlines=new Set();
+for(const [id,plan] of Object.entries(plans)){
+  assert.ok(catalog.files.includes('room-'+id),'Unknown room plan '+id);
+  assert.ok(plan.outline.length>=6,'Insufficient outline '+id);
+  const signature=JSON.stringify(plan.outline);
+  assert.ok(!outlines.has(signature),'Duplicate room outline '+id);
+  outlines.add(signature);
+  const area=plan.outline.reduce((sum,a,i)=>{
+    const b=plan.outline[(i+1)%plan.outline.length];
+    return sum+a[0]*b[1]-b[0]*a[1];
+  },0);
+  assert.ok(area>0,'Room outline must be counterclockwise '+id);
+}
+assert.equal(Object.keys(plans).length,catalog.files.filter(f=>f.startsWith('room-')).length);
+
 for(const region of ['town','industrial','rural','checkpoint','shelter',...catalog.files]){
   const data=fs.readFileSync(path.join(root,'assets/worlds',region+'.glb'));
   assert.equal(data.toString('ascii',0,4),'glTF');assert.equal(data.readUInt32LE(4),2);
