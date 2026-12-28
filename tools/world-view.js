@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createShelterViewer } from './shelter-view.js';
+import { createTownViewer } from './town-view.js';
 
 const regionFiles = {desolated_town:'town',industrial_zone:'industrial',rural_outskirts:'rural',military_checkpoint:'checkpoint'};
 const models = new Map();
@@ -16,7 +17,7 @@ function fetchWorld(file){
   return requests.get(file);
 }
 let renderer, scene, camera, root, sun, ambient, particles, observer, frame = 0;
-let shelterViewer;
+let shelterViewer, townViewer;
 let dirty=true;
 function invalidate(){dirty=true;if(visible&&!frame)frame=requestAnimationFrame(tick);}
 const haze=[];
@@ -62,6 +63,10 @@ function weatherMaterial(material){
 const mobile = () => matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4;
 try { quality = localStorage.getItem('resurgence-visual-quality') || 'auto'; } catch {}
 const low = () => quality === 'low' || (quality === 'auto' && mobile());
+function cycleQuality(){
+  quality=({auto:'low',low:'high',high:'auto'})[quality]||'auto';
+  try{localStorage.setItem('resurgence-visual-quality',quality);}catch{}
+}
 
 function cameraPlace() {
   if (!camera) return;
@@ -204,11 +209,22 @@ async function loadRegion(id){
 }
 function sync(){
   const screen=UI.currentScreen;
+  if(screen!=='shelter')shelterViewer?.deactivate();
+  document.querySelectorAll('.regional-panel').forEach(panel=>panel.hidden=true);
+  const title=document.querySelector(`#screen-${screen} .screen-title`);
+  const town=['dashboard','scavenge','inventory','character','log'].includes(screen) &&
+    !!GameEngine.state?.currentRegion && !UI.encounterState && !UI.tradeState;
+  if(town && townViewer && title){
+    if(townViewer.element.nextElementSibling!==title)title.before(townViewer.element);
+    stop();shelterViewer?.deactivate();townViewer.activate();return;
+  }
+  townViewer?.deactivate();
+  if(screen!=='shelter'){stop();return;}
   if(screen==='shelter' && shelterViewer){
     stop(); shelterViewer.activate(); return;
   }
   shelterViewer?.deactivate();
-  const target=document.querySelector(`#screen-${screen} .world-panel`);
+  const target=document.querySelector(`#screen-${screen} .world-panel:not(.town-view)`);
   if(!target || document.hidden){stop();return;}
   host=target.querySelector('.world-stage');
   if(view!==screen){view=screen;yaw=-.22;pitch=.20;distance=['dashboard','scavenge'].includes(screen)?10:7;}
@@ -230,6 +246,15 @@ function panel(){
   });return el;
 }
 const audio={on:false,ctx:null,source:null,gain:null,timer:null,
+  sceneEffect(entering){
+    if(!this.on||!this.ctx||document.hidden)return;
+    const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(entering?135:185,t);
+    o.frequency.exponentialRampToValueAtTime(entering?78:115,t+.25);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.025,t+.04);
+    g.gain.exponentialRampToValueAtTime(.001,t+.3);
+    o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+.31);
+  },
   toggle(){
     try{
       if(!this.ctx){this.ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -279,9 +304,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     const encoded=await fetchWorld(file);
     return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
   });
+  townViewer=createTownViewer(async file=>{
+    const encoded=await fetchWorld(file);
+    return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
+  },()=>{audio.toggle();return audio.on;},entering=>audio.sceneEffect(entering==='enter'),
+    {low,get:()=>quality,cycle:cycleQuality});
   for(const id of ['dashboard','shelter','scavenge','inventory','character','log']){
     const screen=document.getElementById(`screen-${id}`);
-    if(screen)screen.querySelector('.screen-title').before(id==='shelter'?shelterViewer.element:panel());
+    if(screen){
+      const view=id==='shelter'?shelterViewer.element:panel();
+      if(id==='scavenge'){
+        view.classList.add('regional-panel');
+        screen.querySelector('.screen-title').before(townViewer.element);
+      }
+      screen.querySelector('.screen-title').before(view);
+    }
   }
   document.querySelectorAll('.nav-item').forEach(item=>{item.tabIndex=0;item.setAttribute('role','button');item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click();}});});
   const original=UI.showScreen;
@@ -296,6 +333,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     sync();
   }
   const top=UI.updateTopBar;UI.updateTopBar=function(...args){const r=top.apply(this,args);refresh();return r;};
+  const dismissTrade=UI.dismissTrade;
+  UI.dismissTrade=function(...args){const r=dismissTrade.apply(this,args);refresh();return r;};
   const toast=UI.showToast;UI.showToast=function(message,type){audio.feedback(type);return toast.call(this,message,type);};
   document.addEventListener('click',e=>{if(e.target.closest('button,.nav-item'))audio.click();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();clearTimeout(audio.timer);if(audio.ctx)audio.ctx.suspend();}else{if(audio.on&&audio.ctx){audio.ctx.resume();audio.schedule();}refresh();}});

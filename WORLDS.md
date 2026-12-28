@@ -1,27 +1,35 @@
-# Ruined environments
+# Environments
 
-Project Resurgence uses four editable Blender scenes with curved masonry, broken window bays, furnished interiors, scattered debris and vegetation. The game renders them in Three.js. Each game screen opens a different view of the current region.
+The dashboard and game screens show the current region's exterior map. Select a building to enter its separate cutaway interior. Search uses the existing AP and encounter rules. Leaving a view costs no AP.
 
-## Source and runtime
+## Controls
 
-- `tools/build_interiors.py` generates the four scenes.
-- `assets/worlds/*.blend` contain editable source scenes.
-- `assets/worlds/*.glb` contain the exported geometry.
-- `tools/world-view.js` controls the camera, lighting, weathering, quality settings and audio.
-- `js/world-view.bundle.js` contains the bundled runtime.
-- `js/world-{region}.js` contain the individual, lazily loaded GLB payloads for offline play.
-- `assets/worlds/*-hero.webp` are menu illustrations and `*-preview.webp` are WebGL fallbacks.
+- Drag the map to rotate it. Use + and − to zoom and Reset view to restore the starting view.
+- Use W A S D or the on-screen pad to move freely. Up and Down change height.
+- Drag inside an interior, or in free view, to look around.
+- Choose a location opens a keyboard-accessible list. Back to map returns from an interior.
+- Sound is opt-in. The Sound button enables ambient audio and scene transition effects.
 
-## Rebuild
+The shelter has its own interactive props and temporary playtest mode. Test mode leaves the normal save unchanged.
 
-Install Node dependencies with `npm install`. Run `blender -b -t 2 -P tools/build_interiors.py -- <absolute-path-to-assets/worlds>`, then `npm run build:worlds`.
+## Sources
 
-To render an illustration, open a scene in background mode with `blender -b assets/worlds/town.blend -P tools/render_ruins.py -- <absolute-output.png>`. Convert the result to WebP for the menu and fallback images.
+- `tools/build_town.py` builds four regional maps and sixteen location interiors.
+- `tools/build_shelter.py` builds the shelter. Both scripts use `tools/scene_geometry.py`.
+- Blender sources and GLBs are in `assets/worlds/`. Runtime payloads are in `js/world-*.js`.
+- `tools/town-view.js`, `tools/shelter-view.js` and `tools/world-view.js` contain the viewers.
+- `tools/scene-catalog.cjs` lists the maps and interiors.
 
-Run `node tools/check-worlds.cjs` to validate the GLB headers and mesh counts.
+## Rebuild and check
 
-## Controls and performance
+Run Blender in background mode with the output directory after `--`.
 
-Drag to look around, use the zoom controls or keyboard arrows, and reset the view from the scene toolbar. Sound is opt-in. Automatic quality reduces resolution, disables dynamic weather effects and removes shadow rendering on low-power devices. WebGL failures show a static regional illustration. Rendering stops when the scene or tab is hidden.
+```text
+blender -b --python-exit-code 1 -P tools/build_shelter.py -- assets/worlds
+blender -b --python-exit-code 1 -P tools/build_town.py -- assets/worlds
+npm run build:worlds
+node tools/check-worlds.cjs
+node tools/check-game.cjs
+```
 
-Physical-device frame rates remain unmeasured.
+Rendering is on demand, and low-power devices use a reduced pixel ratio with shadows disabled. Physical-device frame rates remain unmeasured.

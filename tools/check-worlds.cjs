@@ -1,6 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-for(const region of ['town','industrial','rural','checkpoint','shelter']){
+const catalog=require('./scene-catalog.cjs');
+for(const region of ['town','industrial','rural','checkpoint','shelter',...catalog.files]){
   const data=fs.readFileSync(path.join(root,'assets/worlds',region+'.glb'));
   assert.equal(data.toString('ascii',0,4),'glTF');assert.equal(data.readUInt32LE(4),2);
   assert.equal(data.readUInt32LE(8),data.length);
@@ -13,8 +14,17 @@ for(const region of ['town','industrial','rural','checkpoint','shelter']){
   },0),0);
   assert.ok(gltf.meshes.length>0 && triangles<=60000,`${region}: ${triangles} triangles`);
   assert.ok(data.length<=3*1024*1024,`${region}: file exceeds 3 MiB`);
-  if(region!=='shelter')assert.ok(fs.existsSync(path.join(root,'assets/worlds',region+'-preview.webp')));
-  else {
+  if(['town','industrial','rural','checkpoint'].includes(region))assert.ok(fs.existsSync(path.join(root,'assets/worlds',region+'-preview.webp')));
+  if(Object.values(catalog.maps).includes(region)){
+    const names=new Set(gltf.nodes.map(n=>n.name));
+    const key=Object.keys(catalog.maps).find(k=>catalog.maps[k]===region);
+    for(const id of catalog.locations[key])
+      assert.ok(names.has('Place_'+id),'Missing town location '+id);
+  } else if(region.startsWith('room-')){
+    const names=new Set(gltf.nodes.map(n=>n.name));
+    for(const name of ['Floor','Wall_North','Wall_South','Wall_East','Wall_West','Furnishings'])
+      assert.ok(names.has(name),region+': missing '+name);
+  } else if(region==='shelter') {
     const names=new Set(gltf.nodes.map(n=>n.name));
     for(const name of ['Floor','Wall_North','Wall_South','Wall_East','Wall_West','Bed','Workbench','Shelves','Table',
       'Window_Boards_1','Window_Boards_2','Window_Boards_3','Fallen_Masonry',

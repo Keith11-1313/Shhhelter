@@ -202,6 +202,8 @@
   border-radius: 4px; background: #293329; color: #eee9d8; cursor: pointer;
 }
 .shelter-interaction {
+  position: fixed; inset: 0; margin: auto; max-height: calc(100% - 32px);
+  overflow: auto;
   width: min(420px, calc(100% - 32px)); padding: 20px;
   border: 1px solid #65705e; border-radius: 6px; background: #202a24; color: #eee9d8;
 }
@@ -209,6 +211,37 @@
 .shelter-interaction-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .shelter-interaction-description { margin: 12px 0; color: #c8cbb9; }
 .shelter-interaction button:disabled { opacity: .55; cursor: not-allowed; }
+.town-stage {
+  position: relative; height: clamp(300px, 62vh, 700px); overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #40504e 0%, #29383a 46%, #202b30 100%);
+}
+.town-stage canvas { display: block; height: 100%; margin: 0 auto; touch-action: none; cursor: grab; }
+.town-stage canvas:active { cursor: grabbing; }
+.town-caption { position: absolute; top: 12px; left: 14px; pointer-events: none; display: grid; gap: 2px;
+  color: #eee9d8; background: #1c251ee8; padding: 7px 10px; border-radius: 4px; }
+.town-caption span { color: #d8a85f; font-size: .75rem; }
+.town-loading { position: absolute; bottom: 12px; left: 14px; color: #eee9d8; }
+.town-controls,.town-movement,.town-selection,.town-locations { padding: 10px 14px; background: #202a24; color: #e5dfce; }
+.town-controls,.town-movement { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.town-controls > div,.town-selection > div,.town-locations > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.town-selection p { margin: 8px 0; color: #c8cbb9; }
+.town-locations summary { cursor: pointer; min-height: 32px; }
+.town-view button { min-height: 44px; padding: 7px 12px; border: 1px solid #65705e;
+  border-radius: 4px; background: #293329; color: #eee9d8; cursor: pointer; }
+.town-view button:disabled { opacity: .55; cursor: not-allowed; }
+.town-view[hidden],.town-view [hidden],.regional-panel[hidden] { display: none; }
+@media (max-width: 760px) {
+  .town-stage { height: clamp(260px, 40vh, 420px); }
+  .town-caption { top: 5px; left: 5px; padding: 3px 6px; font-size: .72rem; }
+  .town-caption span { display: none; }
+  .town-controls,.town-movement { padding: 8px; }
+  .town-movement > span { flex-basis: 100%; }
+  .town-movement .shelter-pad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+  .town-movement [data-dir="forward"] { grid-column: 2; grid-row: 1; }
+  .town-movement [data-dir="left"] { grid-column: 1; grid-row: 2; }
+  .town-movement [data-dir="back"] { grid-column: 2; grid-row: 3; }
+  .town-movement [data-dir="right"] { grid-column: 3; grid-row: 2; }
+}
 .inv-item-info p,.craft-info p,.upgrade-info p { color: #c8cbb9; font-size: .85rem; }
 .inv-item-actions,.craft-action { flex-wrap: wrap; }
 #reveal-flavor { color: #eee9d8; }

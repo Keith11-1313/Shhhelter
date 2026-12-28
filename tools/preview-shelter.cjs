@@ -24,7 +24,50 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
    await send('Page.navigate',{url:url.pathToFileURL(path.resolve('game.html')).href});
    for(let i=0;i<100;i++){if(await ev("document.readyState==='complete' && typeof GameEngine!=='undefined' && typeof UI!=='undefined'"))break;await delay(100);}
-   await ev("GameEngine.newGame(); document.getElementById('title-screen').classList.add('hidden'); document.getElementById('game-container').classList.remove('hidden'); UI.showScreen('shelter'); true");
+   await ev("GameEngine.newGame(); document.getElementById('title-screen').classList.add('hidden'); document.getElementById('game-container').classList.remove('hidden'); UI.showScreen("+JSON.stringify(process.argv.includes('--town')?'scavenge':'shelter')+"); true");
+   if(process.argv.includes('--town')){
+    const waitTown=async()=>{for(let i=0;i<100;i++){
+      if(await ev("!!document.querySelector('.town-stage canvas') && document.querySelector('.town-loading').hidden"))return;
+      await delay(100);
+    }throw Error('Town failed to load');};
+    await waitTown();await delay(600);
+    await ev("UI.showScreen('dashboard'); true");
+    if(!await ev("!document.querySelector('#screen-dashboard .town-view').hidden"))throw Error('Dashboard map missing');
+    await ev("UI.showScreen('scavenge'); true");
+    await waitTown();await delay(300);
+    const folder=path.resolve('design/town-review');fs.mkdirSync(folder,{recursive:true});
+    const capture=async name=>{
+      const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      fs.writeFileSync(path.join(folder,name+'.png'),Buffer.from(shot.data,'base64'));
+    };
+    await capture('town-'+width);
+    if(width===1366){
+      for(const type of ['mousePressed','mouseReleased'])
+        await send('Input.dispatchMouseEvent',{type,x:470,y:410,button:'left',clickCount:1});
+      if(!await ev("!document.querySelector('[data-town=back]').hidden"))throw Error('Map picking failed');
+      await ev("document.querySelector('[data-town=back]').click(); true");await waitTown();
+    }
+    for(const region of ['desolated_town','industrial_zone','rural_outskirts','military_checkpoint']){
+      if(region!=='desolated_town'){
+        await ev("GameEngine.state.ap=24; UI.travelToRegion("+JSON.stringify(region)+"); true");
+        await waitTown();
+      }
+      const count=await ev("document.querySelectorAll('.town-locations button').length");
+      if(!count)throw Error('No locations for '+region);
+      for(let index=0;index<count;index++){
+        await ev("document.querySelectorAll('.town-locations button')["+index+"].click(); document.querySelector('.town-selection button').click(); true");
+        await waitTown();await delay(150);
+        if(region==='desolated_town' && index===0)await capture('store-'+width);
+        await ev("document.querySelector('[data-town=back]').click(); true");await waitTown();
+      }
+    }
+    await ev("GameEngine.state.ap=24; document.querySelector('.town-locations button').click(); document.querySelector('.town-selection button').click(); true");
+    await waitTown();
+    await ev("Array.from(document.querySelectorAll('.town-selection button')).find(b=>b.textContent.startsWith('Search')).click(); true");
+    if(!await ev("!!(UI.encounterState || UI.tradeState) && document.querySelector('.town-view').hidden"))
+      throw Error('Search did not hand control to the encounter');
+    console.log('Town checks passed at '+width);continue;
+   }
    let ready=false;
    for(let i=0;i<100;i++){ready=await ev("!!document.querySelector('.shelter-stage canvas') && !!document.querySelector('.shelter-status[hidden]')");if(ready)break;await delay(100);}
    if(!ready)throw Error('Shelter did not load at '+width);
@@ -47,11 +90,12 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
     await ev("Character.addItem(GameEngine.state.character,'wood_x2'); Character.addItem(GameEngine.state.character,'scrap_x3'); Character.addItem(GameEngine.state.character,'scrap_x3'); true");
     await click('North window');
     await check("document.querySelector('.shelter-interaction').open",'window dialog');
+    await check("(()=>{const r=document.querySelector('.shelter-interaction').getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<3 && Math.abs(r.y+r.height/2-innerHeight/2)<3})()",'centered dialog');
     await action('Board window');
     await check("GameEngine.getPatchedWindows().includes(1) && GameEngine.state.ap===18",'window state and AP');
     await click('Workbench'); await action('Build');
     await check("GameEngine.state.shelter.upgrades.improvised_bench && !!document.getElementById('shelter-crafting')",'bench build');
-    if(width===1366){
+    if(width===1366 && process.argv.includes('--capture-state')){
      await delay(300);
      const stateShot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
      fs.writeFileSync(path.join(out,'shelter-state.png'),Buffer.from(stateShot.data,'base64'));
