@@ -214,7 +214,7 @@ function sync(){
 }
 function panel(){
   const el=document.createElement('section');el.className='world-panel';
-  el.innerHTML=`<div class="world-stage"><div class="world-backdrop"></div><div class="world-grain"></div><div class="world-caption"><span class="world-kicker">Regional view</span><strong class="world-name"></strong><small class="world-time"></small></div><div class="world-tools"><button type="button" data-world="out" aria-label="Zoom out">−</button><button type="button" data-world="in" aria-label="Zoom in">+</button><button type="button" data-world="reset" title="Reset view">Reset view</button><button type="button" data-world="sound" aria-pressed="false">Sound off</button><button type="button" data-world="quality">Quality: ${quality}</button></div></div><div class="world-foot"><span>Drag to rotate the view</span><span>Regional terrain</span></div>`;
+  el.innerHTML=`<div class="world-stage"><div class="world-backdrop"></div><div class="world-grain"></div><div class="world-caption"><span class="world-kicker">Regional view</span><strong class="world-name"></strong><small class="world-time"></small></div><details class="world-settings"><summary>Settings</summary><div class="world-tools"><button type="button" data-world="out" aria-label="Zoom out">−</button><button type="button" data-world="in" aria-label="Zoom in">+</button><button type="button" data-world="reset" title="Reset view">Reset view</button><button type="button" data-world="sound" aria-pressed="false">Sound off</button><button type="button" data-world="quality">Quality: ${quality}</button></div></details></div><div class="world-foot"><span>Drag to rotate the view</span><span>Regional terrain</span></div>`;
   el.addEventListener('click',e=>{
     const action=e.target.closest('[data-world]')?.dataset.world;if(!action)return;
     if(action==='reset'){yaw=-.22;pitch=.20;distance=['dashboard','scavenge'].includes(view)?10:7;cameraPlace();}
@@ -259,6 +259,16 @@ const audio={on:false,ctx:null,source:null,gain:null,timer:null,
   click(){if(!this.on||!this.ctx||document.hidden)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='sine';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(250,t+.07);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+.1);}
 };
 document.addEventListener('DOMContentLoaded',()=>{
+  document.addEventListener('click',event=>{
+    document.querySelectorAll('.world-settings[open]').forEach(settings=>{
+      if(!settings.contains(event.target))settings.open=false;
+    });
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')document.querySelectorAll('.world-settings[open]').forEach(settings=>{
+      settings.open=false;settings.querySelector('summary').focus();
+    });
+  });
   for(const id of ['dashboard','shelter','scavenge','inventory','character','log']){const screen=document.getElementById(`screen-${id}`);if(screen)screen.querySelector('.screen-title').before(panel());}
   document.querySelectorAll('.nav-item').forEach(item=>{item.tabIndex=0;item.setAttribute('role','button');item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click();}});});
   const original=UI.showScreen;

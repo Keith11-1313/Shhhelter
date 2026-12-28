@@ -43,6 +43,10 @@ const UI = {
   },
 
   showScreen(screenId) {
+    window.scrollTo(0, 0);
+    const endDay = document.getElementById("end-day-button");
+    const footer = document.querySelector(".topbar .sidebar-footer");
+    if (endDay && footer) footer.appendChild(endDay);
     this.currentScreen = screenId;
     document.querySelectorAll(".game-screen").forEach(s => s.classList.remove("active"));
     const screen = document.getElementById(`screen-${screenId}`);
@@ -51,8 +55,12 @@ const UI = {
       screen.style.animation = "fadeIn 0.3s ease";
     }
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.removeAttribute("aria-current"));
     const navItem = document.querySelector(`.nav-item[data-screen="${screenId}"]`);
-    if (navItem) navItem.classList.add("active");
+    if (navItem) {
+      navItem.classList.add("active");
+      navItem.setAttribute("aria-current", "page");
+    }
     this.updateTopBar();
     switch (screenId) {
       case "dashboard": this.renderDashboard(); break;
@@ -135,52 +143,38 @@ const UI = {
         </div>
       </div>` : "";
 
-    const equippedWeapon = Character.getEquippedWeapon(c);
+    const wood = Character.getResourceCount(c, "wood");
+    const canPatch = s.ap >= 6 && wood >= 2 && s.shelter.windowsPatched < s.shelter.maxWindows;
+    const patchReason = s.shelter.windowsPatched >= s.shelter.maxWindows ? "All windows are boarded up" :
+      wood < 2 ? "Needs 2 Wood" : s.ap < 6 ? "Needs 6 AP" : "";
     dash.innerHTML = `
       <div class="dashboard-grid">
-        <div class="dash-card">
-          <h3>${icon('chartBar')} Status</h3>
-          <div class="stat-row"><span>Health</span><span class="stat-val ${c.health < 30 ? 'text-danger' : ''}">${c.health}/${c.maxHealth}</span></div>
-          <div class="stat-row"><span>Hunger</span><span class="stat-val ${c.hunger < 20 ? 'text-danger' : ''}">${c.hunger}/${c.maxHunger}</span></div>
-          <div class="stat-row"><span>Thirst</span><span class="stat-val ${c.thirst < 20 ? 'text-danger' : ''}">${c.thirst}/${c.maxThirst}</span></div>
-          <div class="stat-row"><span>Sanity</span><span class="stat-val ${c.sanity < 25 ? 'text-danger' : ''}">${c.sanity}/${c.maxSanity}</span></div>
-          <div class="stat-row"><span>Infection</span><span class="stat-val ${c.infection > 50 ? 'text-danger' : ''}">${c.infection}%</span></div>
-          <div class="stat-row"><span>${icon('crosshair')} Weapon</span><span class="stat-val">${equippedWeapon ? equippedWeapon.name + ' (+' + equippedWeapon.combatBonus + ')' : '<span class="text-danger">None</span>'}</span></div>
-        </div>
-        <div class="dash-card">
-          <h3>${icon('house')} Shelter</h3>
-          <div class="stat-row"><span>Windows Patched</span><span class="stat-val">${s.shelter.windowsPatched}/${s.shelter.maxWindows}</span></div>
-          <div class="stat-row"><span>Raid Risk</span><span class="stat-val ${s.shelter.raidRisk > 40 ? 'text-warning' : ''}">${s.shelter.raidRisk}%</span></div>
-          <div class="stat-row"><span>Upgrades Built</span><span class="stat-val">${Object.keys(s.shelter.upgrades).length}</span></div>
-        </div>
-        <div class="dash-card">
-          <h3>${icon('box')} Resources</h3>
-          <div class="stat-row"><span>Scrap</span><span class="stat-val">${Character.getResourceCount(c, "scrap")}</span></div>
-          <div class="stat-row"><span>Wood</span><span class="stat-val">${Character.getResourceCount(c, "wood")}</span></div>
-          <div class="stat-row"><span>Cloth</span><span class="stat-val">${Character.getResourceCount(c, "cloth")}</span></div>
-          <div class="stat-row"><span>Nails</span><span class="stat-val">${Character.getResourceCount(c, "nails")}</span></div>
-          <div class="stat-row"><span>Rope</span><span class="stat-val">${Character.getResourceCount(c, "rope")}</span></div>
-          <div class="stat-row"><span>Tape</span><span class="stat-val">${Character.getResourceCount(c, "tape")}</span></div>
-        </div>
         <div class="dash-card dash-actions">
-          <h3>${icon('lightning')} Quick Actions (AP: ${s.ap})</h3>
+          <h3>Actions</h3>
           <button class="action-btn" onclick="UI.doAction('rest')" ${s.ap < 8 ? 'disabled' : ''}>
-            <span>${icon('moon')} Rest</span> <span class="ap-cost">8 AP</span>
+            <span>${icon('moon')} Rest${s.ap < 8 ? '<small>Needs 8 AP</small>' : ''}</span> <span class="ap-cost">8 AP</span>
           </button>
           <button class="action-btn" onclick="UI.doAction('clean')" ${s.ap < 4 ? 'disabled' : ''}>
-            <span>${icon('tools')} Clean Debris</span> <span class="ap-cost">4 AP</span>
+            <span>${icon('tools')} Clear debris${s.ap < 4 ? '<small>Needs 4 AP</small>' : ''}</span> <span class="ap-cost">4 AP</span>
           </button>
-          <button class="action-btn end-day-btn" onclick="UI.doAction('endDay')">
-            <span>${icon('moonStars')} End Day</span>
+          <button class="action-btn" onclick="UI.shelterAction('patch'); UI.showScreen('dashboard')" ${canPatch ? '' : 'disabled'}>
+            <span>${icon('grid')} Board up window${patchReason ? `<small>${patchReason}</small>` : ''}</span> <span class="ap-cost">6 AP / 2 Wood</span>
           </button>
+        </div>
+        <div class="dash-card dash-summary">
+          <h3>Shelter</h3>
+          <div class="stat-row"><span>Windows boarded</span><span class="stat-val">${s.shelter.windowsPatched}/${s.shelter.maxWindows}</span></div>
+          <div class="stat-row"><span>Raid risk</span><span class="stat-val">${s.shelter.raidRisk}%</span></div>
+          <div class="recent-log">
+            <h3>Recent journal</h3>
+            <div id="recent-log-entries"></div>
+          </div>
         </div>
       </div>
       ${mutationHtml}
-      <div class="recent-log">
-        <h3>${icon('clock')} Recent Events</h3>
-        <div id="recent-log-entries"></div>
-      </div>
     `;
+    const endDay = document.getElementById("end-day-button");
+    if (endDay) document.querySelector(".dash-actions").appendChild(endDay);
     const logDiv = document.getElementById("recent-log-entries");
     const recentLogs = s.log.slice(-5).reverse();
     recentLogs.forEach(entry => {
@@ -229,6 +223,8 @@ const UI = {
   renderShelter() {
     const s = GameEngine.state;
     const c = s.character;
+    const patchReason = s.shelter.windowsPatched >= s.shelter.maxWindows ? "All windows are boarded up" :
+      Character.getResourceCount(c, "wood") < 2 ? "Needs 2 Wood" : s.ap < 6 ? "Needs 6 AP" : "";
     const container = document.getElementById("shelter-content");
 
     // Icon map for upgrades (replaces bootstrap class names)
@@ -248,18 +244,18 @@ const UI = {
         <h3>${icon('hammer')} Shelter Actions</h3>
         <div class="action-grid">
           <button class="action-btn" onclick="UI.shelterAction('clean')" ${s.ap < 4 ? 'disabled' : ''}>
-            <span>${icon('tools')} Clean Debris</span> <span class="ap-cost">4 AP</span>
+            <span>${icon('tools')} Clear debris${s.ap < 4 ? '<small>Needs 4 AP</small>' : ''}</span> <span class="ap-cost">4 AP</span>
           </button>
-          <button class="action-btn" onclick="UI.shelterAction('patch')" ${s.ap < 6 || s.shelter.windowsPatched >= 3 ? 'disabled' : ''}>
-            <span>${icon('grid')} Patch Window</span> <span class="ap-cost">6 AP / 2 Wood</span>
+          <button class="action-btn" onclick="UI.shelterAction('patch')" ${patchReason ? 'disabled' : ''}>
+            <span>${icon('grid')} Board up window${patchReason ? `<small>${patchReason}</small>` : ''}</span> <span class="ap-cost">6 AP / 2 Wood</span>
           </button>
           <button class="action-btn" onclick="UI.shelterAction('rest')" ${s.ap < 8 ? 'disabled' : ''}>
-            <span>${icon('moon')} Rest</span> <span class="ap-cost">8 AP</span>
+            <span>${icon('moon')} Rest${s.ap < 8 ? '<small>Needs 8 AP</small>' : ''}</span> <span class="ap-cost">8 AP</span>
           </button>`;
     if (s.shelter.upgrades.alcohol_stove) {
       actionsHtml += `
           <button class="action-btn" onclick="UI.shelterAction('boil')" ${s.ap < 2 ? 'disabled' : ''}>
-            <span>${icon('dropletHalf')} Boil Water</span> <span class="ap-cost">2 AP</span>
+            <span>${icon('dropletHalf')} Boil water${s.ap < 2 ? '<small>Needs 2 AP</small>' : ''}</span> <span class="ap-cost">2 AP</span>
           </button>`;
     }
     actionsHtml += `</div></div>`;
@@ -269,6 +265,8 @@ const UI = {
       const built = s.shelter.upgrades[id];
       const locked = upgrade.requires && !s.shelter.upgrades[upgrade.requires];
       const canBuild = !built && !locked && Character.canAfford(c, upgrade.cost) && s.ap >= upgrade.apCost;
+      const buildReason = locked ? `Requires ${DATA.shelterUpgrades[upgrade.requires].name}` :
+        !Character.canAfford(c, upgrade.cost) ? "Needs materials" : s.ap < upgrade.apCost ? `Needs ${upgrade.apCost} AP` : "";
       const costText = Object.entries(upgrade.cost).map(([res, amt]) => {
         const have = Character.getResourceCount(c, res);
         return `<span class="${have >= amt ? 'text-success' : 'text-danger'}">${have}/${amt} ${res}</span>`;
@@ -282,6 +280,7 @@ const UI = {
             <p>${upgrade.description}</p>
             ${!built ? `<div class="upgrade-cost">${costText} / ${upgrade.apCost} AP</div>` : ''}
             ${locked ? `<div class="upgrade-locked">${icon('lock')} Requires: ${DATA.shelterUpgrades[upgrade.requires].name}</div>` : ''}
+            ${!built && !locked && buildReason ? `<small class="action-reason">${buildReason}</small>` : ''}
           </div>
           ${!built && !locked ? `<button class="build-btn" onclick="UI.buildUpgrade('${id}')" ${!canBuild ? 'disabled' : ''}>Build</button>` : ''}
         </div>`;
@@ -300,6 +299,8 @@ const UI = {
           return `<span class="${have >= needed ? 'text-success' : 'text-danger'}">${itemName} x${qty} (${have}/${needed})</span>`;
         }).join(' + ');
         const canCraft = Character.canAffordItems(c, recipe.ingredients) && s.ap >= recipe.apCost;
+        const craftReason = !Character.canAffordItems(c, recipe.ingredients) ? "Needs materials" :
+          s.ap < recipe.apCost ? `Needs ${recipe.apCost} AP` : "";
         const resultItem = DATA.items[recipe.result];
         craftingHtml += `
           <div class="craft-card">
@@ -307,6 +308,7 @@ const UI = {
               <strong>${recipe.name}</strong>
               <p>${recipe.description}</p>
               <div class="craft-ingredients">${ingredientHtml}</div>
+              ${craftReason ? `<small class="action-reason">${craftReason}</small>` : ''}
               ${resultItem?.combatBonus ? `<span class="item-stat">+${resultItem.combatBonus} Combat</span>` : ''}
             </div>
             <div class="craft-action">
@@ -401,16 +403,17 @@ const UI = {
         dangerPips += `<span class="danger-pip ${i < loc.dangerLevel ? 'filled' : 'empty'}"></span>`;
       }
       html += `
-        <div class="location-card ${!canTravel ? 'disabled' : ''}" onclick="${canTravel ? `UI.scavenge('${id}')` : ''}">
-          <div class="location-danger">${dangerPips}</div>
-          <h3>${loc.name}</h3>
-          <p class="location-desc">${loc.description}</p>
-          <div class="location-meta">
+        <button type="button" class="location-card ${!canTravel ? 'disabled' : ''}" ${canTravel ? `onclick="UI.scavenge('${id}')"` : 'disabled'}>
+          <span class="location-danger">${dangerPips}</span>
+          <span class="location-name">${loc.name}</span>
+          <span class="location-desc">${loc.description}</span>
+          <span class="location-meta">
             <span class="ap-cost">${icon('signpost')} ${loc.travelAP} AP</span>
             <span class="danger-label">Danger: ${loc.dangerLevel}/5</span>
-          </div>
-          <p class="location-flavor">${loc.flavor}</p>
-        </div>`;
+          </span>
+          <span class="location-flavor">${loc.flavor}</span>
+          ${!canTravel ? `<small>Needs ${loc.travelAP} AP</small>` : ''}
+        </button>`;
     }
     html += `</div>`;
     container.innerHTML = html;
@@ -559,10 +562,12 @@ const UI = {
     modal.innerHTML = html;
     modal.classList.remove("hidden");
     overlay.classList.remove("hidden");
+    this.openDialogFocus(modal, () => this.closeModal());
     this.updateTopBar();
   },
 
   closeModal() {
+    this.closeDialogFocus();
     document.getElementById("result-modal").classList.add("hidden");
     document.getElementById("modal-overlay").classList.add("hidden");
     this.renderScavenge();
@@ -791,6 +796,36 @@ const UI = {
   },
 
   // ── Custom Confirm Modal ──────────────────────────────────
+  openDialogFocus(modal, onEscape) {
+    this.closeDialogFocus();
+    const previous = document.activeElement;
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    const focusable = () => [...modal.querySelectorAll("button:not(:disabled), a[href], input:not(:disabled), [tabindex='0']")];
+    const handleKey = event => {
+      if (event.key === "Escape") { event.preventDefault(); onEscape(); return; }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) { event.preventDefault(); return; }
+      if (event.shiftKey && document.activeElement === items[0]) {
+        event.preventDefault(); items[items.length - 1].focus();
+      } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) {
+        event.preventDefault(); items[0].focus();
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    this.dialogFocus = { previous, handleKey };
+    focusable()[0]?.focus();
+  },
+
+  closeDialogFocus() {
+    if (!this.dialogFocus) return;
+    const { previous, handleKey } = this.dialogFocus;
+    document.removeEventListener("keydown", handleKey);
+    this.dialogFocus = null;
+    if (previous?.isConnected) previous.focus();
+  },
+
   showConfirmModal(title, message, onConfirm) {
     const overlay = document.getElementById("confirm-modal-overlay");
     const modal = document.getElementById("confirm-modal");
@@ -805,6 +840,7 @@ const UI = {
 
     const cancelBtn = document.getElementById("confirm-modal-cancel");
     const okBtn = document.getElementById("confirm-modal-ok");
+    this.openDialogFocus(modal, () => cancelBtn.click());
 
     const cleanup = () => {
       cancelBtn.replaceWith(cancelBtn.cloneNode(true));
@@ -829,6 +865,7 @@ const UI = {
   },
 
   hideConfirmModal() {
+    this.closeDialogFocus();
     const overlay = document.getElementById("confirm-modal-overlay");
     const modal = document.getElementById("confirm-modal");
     overlay.classList.remove("visible");
