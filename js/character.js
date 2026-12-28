@@ -144,27 +144,65 @@ const Character = {
         return false;
     },
 
+    materialAmount(item) {
+        return item.amount ?? 1;
+    },
+
+    getItemCount(character, itemId) {
+        return character.inventory.filter(item => item.id === itemId)
+            .reduce((sum, item) => sum + (item.type === "material" ? this.materialAmount(item) : 1), 0);
+    },
+
+    getItemCost(itemId, quantity) {
+        const item = DATA.items[itemId];
+        return quantity * (item?.type === "material" ? this.materialAmount(item) : 1);
+    },
+
+    canAffordItems(character, costs) {
+        return Object.entries(costs).every(([id, quantity]) =>
+            this.getItemCount(character, id) >= this.getItemCost(id, quantity));
+    },
+
+    consumeItems(character, costs) {
+        if (!this.canAffordItems(character, costs)) return false;
+        for (const [id, quantity] of Object.entries(costs)) {
+            let remaining = this.getItemCost(id, quantity);
+            for (let i = character.inventory.length - 1; i >= 0 && remaining > 0; i--) {
+                const item = character.inventory[i];
+                if (item.id !== id) continue;
+                const amount = item.type === "material" ? this.materialAmount(item) : 1;
+                const used = Math.min(amount, remaining);
+                remaining -= used;
+                if (used === amount) character.inventory.splice(i, 1);
+                else item.amount = amount - used;
+            }
+        }
+        return true;
+    },
+
     getResourceCount(character, resourceType) {
         let count = 0;
         for (const item of character.inventory) {
             if (item.type === "material" && item.resource === resourceType) {
-                count += item.amount || 1;
+                count += this.materialAmount(item);
             }
         }
         return count;
     },
 
     consumeResources(character, costs) {
+        if (!this.canAfford(character, costs)) return false;
         for (const [resource, needed] of Object.entries(costs)) {
             let remaining = needed;
             for (let i = character.inventory.length - 1; i >= 0 && remaining > 0; i--) {
                 const item = character.inventory[i];
                 if (item.type === "material" && item.resource === resource) {
-                    if (item.amount <= remaining) {
-                        remaining -= item.amount;
+                    const amount = this.materialAmount(item);
+                    if (amount <= remaining) {
+                        remaining -= amount;
                         character.inventory.splice(i, 1);
                     } else {
-                        item.amount -= remaining;
+                        item.amount = amount - remaining;
                         remaining = 0;
                     }
                 }

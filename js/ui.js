@@ -294,13 +294,12 @@ const UI = {
       craftingHtml = `<div class="shelter-section"><h3>${icon('tools')} Crafting Bench</h3><div class="craft-grid">`;
       for (const [id, recipe] of Object.entries(DATA.craftingRecipes)) {
         const ingredientHtml = Object.entries(recipe.ingredients).map(([itemId, qty]) => {
-          const have = c.inventory.filter(i => i.id === itemId).length;
+          const have = Character.getItemCount(c, itemId);
+          const needed = Character.getItemCost(itemId, qty);
           const itemName = DATA.items[itemId]?.name || itemId;
-          return `<span class="${have >= qty ? 'text-success' : 'text-danger'}">${itemName} x${qty} (${have})</span>`;
+          return `<span class="${have >= needed ? 'text-success' : 'text-danger'}">${itemName} x${qty} (${have}/${needed})</span>`;
         }).join(' + ');
-        const canCraft = Object.entries(recipe.ingredients).every(([itemId, qty]) =>
-          c.inventory.filter(i => i.id === itemId).length >= qty
-        ) && s.ap >= recipe.apCost;
+        const canCraft = Character.canAffordItems(c, recipe.ingredients) && s.ap >= recipe.apCost;
         const resultItem = DATA.items[recipe.result];
         craftingHtml += `
           <div class="craft-card">
@@ -454,13 +453,14 @@ const UI = {
       <div class="trade-options">`;
 
     tradeEnc.trades.forEach((trade, idx) => {
-      const haveCount = c.inventory.filter(i => i.id === trade.give).length;
-      const canTrade = haveCount >= trade.giveQty;
+      const haveCount = Character.getItemCount(c, trade.give);
+      const needed = Character.getItemCost(trade.give, trade.giveQty);
+      const canTrade = Character.canAffordItems(c, { [trade.give]: trade.giveQty });
       html += `<button class="action-btn trade-btn ${!canTrade ? 'disabled' : ''}"
         onclick="${canTrade ? `UI.executeTrade('${this.tradeState.tradeEncId}', ${idx})` : ''}"
         ${!canTrade ? 'disabled' : ''}>
         <span>${trade.label}</span>
-        <span class="trade-stock ${canTrade ? 'text-success' : 'text-danger'}">(Have: ${haveCount})</span>
+        <span class="trade-stock ${canTrade ? 'text-success' : 'text-danger'}">(${haveCount}/${needed})</span>
       </button>`;
     });
 

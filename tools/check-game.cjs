@@ -126,6 +126,31 @@ const tests = {
         for (const trade of Object.keys(DATA.tradeEncounters)) {
             assert.ok(Object.values(locations).some(location => location.encounters.includes(trade)), 'Unreachable trade ' + trade);
         }
+    },
+    '6': () => {
+        const { DATA, GameEngine, Character } = createGame();
+        const state = GameEngine.newGame();
+        const c = state.character;
+        c.inventory = [];
+        state.shelter.upgrades.improvised_bench = true;
+        Character.addItem(c, 'wood_x2');
+        c.inventory[0].amount = 1;
+        DATA.craftingRecipes.test = { name: 'Test', result: 'bandage', apCost: 1, ingredients: { wood_x2: 1 } };
+        DATA.tradeEncounters.test = {
+            trades: [{ give: 'wood_x2', giveQty: 1, receive: 'bandage', receiveQty: 1 }],
+            dangerAfter: false
+        };
+        assert.equal(Character.getResourceCount(c, 'wood'), 1);
+        assert.equal(Character.canAfford(c, { wood: 2 }), false);
+        assert.equal(GameEngine.craftItem('test').success, false);
+        assert.equal(GameEngine.executeTrade('test', 0).success, false);
+        assert.equal(c.inventory[0].amount, 1);
+        Character.addItem(c, 'wood_x2');
+        assert.equal(GameEngine.craftItem('test').success, true);
+        assert.equal(Character.getResourceCount(c, 'wood'), 1);
+        Character.addItem(c, 'wood_x2');
+        assert.equal(GameEngine.executeTrade('test', 0).success, true);
+        assert.equal(Character.getResourceCount(c, 'wood'), 1);
     }
 };
 

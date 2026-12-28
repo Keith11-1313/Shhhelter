@@ -73,28 +73,15 @@ const GameEngine = {
         if (!recipe) return { success: false, reason: "Unknown recipe." };
         if (this.state.ap < recipe.apCost) return { success: false, reason: "Not enough AP." };
 
-        // Check ingredients
         for (const [itemId, qty] of Object.entries(recipe.ingredients)) {
-            let count = 0;
-            for (const inv of this.state.character.inventory) {
-                if (inv.id === itemId) count++;
-            }
-            if (count < qty) {
+            const count = Character.getItemCount(this.state.character, itemId);
+            const needed = Character.getItemCost(itemId, qty);
+            if (count < needed) {
                 const itemName = DATA.items[itemId]?.name || itemId;
-                return { success: false, reason: `Need ${qty} ${itemName} (have ${count}).` };
+                return { success: false, reason: `Need ${needed} ${itemName} (have ${count}).` };
             }
         }
-
-        // Consume ingredients
-        for (const [itemId, qty] of Object.entries(recipe.ingredients)) {
-            let toRemove = qty;
-            for (let i = this.state.character.inventory.length - 1; i >= 0 && toRemove > 0; i--) {
-                if (this.state.character.inventory[i].id === itemId) {
-                    this.state.character.inventory.splice(i, 1);
-                    toRemove--;
-                }
-            }
-        }
+        Character.consumeItems(this.state.character, recipe.ingredients);
 
         // Add crafted item
         this.state.ap -= recipe.apCost;
@@ -112,22 +99,13 @@ const GameEngine = {
         if (!trade) return { success: false, reason: "Invalid trade option." };
 
         // Check player has enough items
-        let count = 0;
-        for (const inv of this.state.character.inventory) {
-            if (inv.id === trade.give) count++;
-        }
-        if (count < trade.giveQty) {
+        const costs = { [trade.give]: trade.giveQty };
+        if (!Character.canAffordItems(this.state.character, costs)) {
             return { success: false, reason: `Not enough ${DATA.items[trade.give]?.name || trade.give}.` };
         }
 
         // Remove given items
-        let toRemove = trade.giveQty;
-        for (let i = this.state.character.inventory.length - 1; i >= 0 && toRemove > 0; i--) {
-            if (this.state.character.inventory[i].id === trade.give) {
-                this.state.character.inventory.splice(i, 1);
-                toRemove--;
-            }
-        }
+        Character.consumeItems(this.state.character, costs);
 
         // Add received items
         for (let i = 0; i < trade.receiveQty; i++) {
