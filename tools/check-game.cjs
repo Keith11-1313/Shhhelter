@@ -207,6 +207,27 @@ const tests = {
         Math.random = () => 0.45;
         assert.equal(GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test').outcome, 'failure');
         assert.ok(state.log.at(-1).text.includes('44% chance'));
+    },
+    '9': () => {
+        const { GameEngine, Storage, Math } = createGame();
+        const state = GameEngine.newGame();
+        state.character.inventory = [];
+        state.character.stats.dexterity = 3;
+        state.character.infection = 50;
+        const choice = { stat: 'dexterity', baseDifficulty: 95 };
+        assert.equal(GameEngine.getChoiceOdds(choice).chance, 20);
+        GameEngine.spendAP(12);
+        assert.equal(state.timeOfDay, 'night');
+        assert.equal(GameEngine.getChoiceOdds(choice).chance, 40);
+        state.timeOfDay = 'day';
+        Storage.saveGame(state);
+        assert.equal(GameEngine.loadGame(), true);
+        assert.equal(GameEngine.state.timeOfDay, 'night');
+        GameEngine.state.shelter.raidRisk = 0;
+        Math.random = () => 0.99;
+        GameEngine.endDay();
+        assert.equal(GameEngine.state.timeOfDay, 'day');
+        assert.equal(GameEngine.state.ap, GameEngine.state.maxAP);
     }
 };
 

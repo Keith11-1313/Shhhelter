@@ -46,6 +46,7 @@ const GameEngine = {
         const saved = Storage.loadGame();
         if (saved) {
             this.state = saved;
+            this.updateTimeOfDay();
             return true;
         }
         return false;
@@ -85,6 +86,7 @@ const GameEngine = {
 
         // Add crafted item
         this.state.ap -= recipe.apCost;
+        this.updateTimeOfDay();
         Character.addItem(this.state.character, recipe.result);
         this.addLog(`Day ${this.state.day}: Crafted ${recipe.name}.`);
         this.save();
@@ -145,6 +147,7 @@ const GameEngine = {
         if (this.state.ap < region.travelAP) return { success: false, reason: `Need ${region.travelAP} AP to travel.` };
 
         this.state.ap -= region.travelAP;
+        this.updateTimeOfDay();
         this.state.currentRegion = regionId;
         this.addLog(`Day ${this.state.day}: Traveled to ${region.name}. (Cost ${region.travelAP} AP)`);
         this.save();
@@ -156,12 +159,17 @@ const GameEngine = {
         return this.state.ap >= cost;
     },
 
+    updateTimeOfDay() {
+        this.state.timeOfDay = this.state.ap <= this.state.maxAP / 2 ? "night" : "day";
+    },
+
     spendAP(cost) {
         if (this.state.ap < cost) return false;
         this.state.ap -= cost;
         if (this.state.ap <= 0) {
             this.state.ap = 0;
         }
+        this.updateTimeOfDay();
         this.save();
         return true;
     },
@@ -436,6 +444,7 @@ const GameEngine = {
             const tier = Character.getMutationTier(character);
             if (tier && tier.effect) {
                 if (tier.effect.scavengeBonus) chance += tier.effect.scavengeBonus;
+                if (this.state.timeOfDay === "night" && tier.effect.nightBonus) chance += tier.effect.nightBonus;
                 if (tier.effect.combatBonus && choice.stat === "strength") chance += tier.effect.combatBonus;
             }
             chance = Math.max(5, Math.min(95, chance));
