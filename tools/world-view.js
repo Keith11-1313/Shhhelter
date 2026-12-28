@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createShelterViewer } from './shelter-view.js';
 
 const regionFiles = {desolated_town:'town',industrial_zone:'industrial',rural_outskirts:'rural',military_checkpoint:'checkpoint'};
 const models = new Map();
@@ -15,6 +16,7 @@ function fetchWorld(file){
   return requests.get(file);
 }
 let renderer, scene, camera, root, sun, ambient, particles, observer, frame = 0;
+let shelterViewer;
 let dirty=true;
 function invalidate(){dirty=true;if(visible&&!frame)frame=requestAnimationFrame(tick);}
 const haze=[];
@@ -202,6 +204,10 @@ async function loadRegion(id){
 }
 function sync(){
   const screen=UI.currentScreen;
+  if(screen==='shelter' && shelterViewer){
+    stop(); shelterViewer.activate(); return;
+  }
+  shelterViewer?.deactivate();
   const target=document.querySelector(`#screen-${screen} .world-panel`);
   if(!target || document.hidden){stop();return;}
   host=target.querySelector('.world-stage');
@@ -269,7 +275,14 @@ document.addEventListener('DOMContentLoaded',()=>{
       settings.open=false;settings.querySelector('summary').focus();
     });
   });
-  for(const id of ['dashboard','shelter','scavenge','inventory','character','log']){const screen=document.getElementById(`screen-${id}`);if(screen)screen.querySelector('.screen-title').before(panel());}
+  shelterViewer=createShelterViewer(async file=>{
+    const encoded=await fetchWorld(file);
+    return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
+  });
+  for(const id of ['dashboard','shelter','scavenge','inventory','character','log']){
+    const screen=document.getElementById(`screen-${id}`);
+    if(screen)screen.querySelector('.screen-title').before(id==='shelter'?shelterViewer.element:panel());
+  }
   document.querySelectorAll('.nav-item').forEach(item=>{item.tabIndex=0;item.setAttribute('role','button');item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click();}});});
   const original=UI.showScreen;
   UI.showScreen=function(...args){const result=original.apply(this,args);refresh();return result;};

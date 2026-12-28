@@ -1,12 +1,23 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-for(const region of ['town','industrial','rural','checkpoint']){
+for(const region of ['town','industrial','rural','checkpoint','shelter']){
   const data=fs.readFileSync(path.join(root,'assets/worlds',region+'.glb'));
   assert.equal(data.toString('ascii',0,4),'glTF');assert.equal(data.readUInt32LE(4),2);
   assert.equal(data.readUInt32LE(8),data.length);
   const jsonLength=data.readUInt32LE(12);assert.equal(data.toString('ascii',16,20),'JSON');
   const gltf=JSON.parse(data.toString('utf8',20,20+jsonLength));
-  assert.ok(gltf.meshes.length>0 && gltf.meshes.length<=14);
-  assert.ok(fs.existsSync(path.join(root,'assets/worlds',region+'-preview.webp')));
-  console.log(`${region}: ${gltf.meshes.length} meshes, ${Math.round(data.length/1024)} KiB`);
+  const triangles=gltf.meshes.reduce((total,mesh)=>total+mesh.primitives.reduce((sum,p)=>{
+    if(p.mode!==undefined && p.mode!==4)return sum;
+    const count=gltf.accessors[p.indices ?? p.attributes.POSITION].count;
+    return sum+Math.floor(count/3);
+  },0),0);
+  assert.ok(gltf.meshes.length>0 && triangles<=60000,`${region}: ${triangles} triangles`);
+  assert.ok(data.length<=3*1024*1024,`${region}: file exceeds 3 MiB`);
+  if(region!=='shelter')assert.ok(fs.existsSync(path.join(root,'assets/worlds',region+'-preview.webp')));
+  else {
+    const names=new Set(gltf.nodes.map(n=>n.name));
+    for(const name of ['Floor','Wall_North','Wall_South','Wall_East','Wall_West','Bed','Workbench','Shelves','Table'])
+      assert.ok(names.has(name),`Missing shelter object ${name}`);
+  }
+  console.log(`${region}: ${gltf.meshes.length} meshes, ${triangles} triangles, ${Math.round(data.length/1024)} KiB`);
 }
