@@ -20,7 +20,16 @@ const Storage = {
         try {
             const serialized = localStorage.getItem(this.SAVE_KEY);
             if (!serialized) return null;
-            return JSON.parse(serialized);
+            const state = JSON.parse(serialized);
+            const character = state && state.character;
+            if (state && (state.gameOver || (character && (
+                character.alive === false || character.health <= 0 ||
+                character.sanity <= 0 || character.infection >= 100
+            )))) {
+                this.deleteSave();
+                return null;
+            }
+            return state;
         } catch (e) {
             console.error("Load failed:", e);
             return null;
@@ -28,7 +37,7 @@ const Storage = {
     },
 
     hasSave() {
-        return localStorage.getItem(this.SAVE_KEY) !== null;
+        return this.loadGame() !== null;
     },
 
     deleteSave() {

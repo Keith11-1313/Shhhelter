@@ -32,6 +32,42 @@ const tests = {
             if (first) checked++;
         }
         assert.ok(checked > 0);
+    },
+    '2': () => {
+        for (const cause of ['injuries', 'madness', 'turned']) {
+            const { GameEngine, Storage, Math, localStorage } = createGame();
+            Math.random = () => 0.99;
+            const state = GameEngine.newGame();
+            const c = state.character;
+            state.shelter.raidRisk = 0;
+            state.shelter.windowsPatched = state.shelter.maxWindows;
+            if (cause === 'injuries') { c.health = 1; c.hunger = 0; }
+            if (cause === 'madness') { c.sanity = 1; c.hunger = 0; }
+            if (cause === 'turned') { c.infection = 90; state.mutationCountdown = 1; }
+            GameEngine.endDay();
+            assert.equal(state.gameOverReason, cause);
+            assert.equal(Storage.hasSave(), false);
+            assert.equal(localStorage.getItem(Storage.SAVE_KEY), null);
+            localStorage.setItem(Storage.SAVE_KEY, JSON.stringify(state));
+            assert.equal(Storage.loadGame(), null);
+            assert.equal(Storage.hasSave(), false);
+        }
+        const { GameEngine, Storage, Character, Math, DATA } = createGame();
+        const state = GameEngine.newGame();
+        state.character.infection = 99;
+        Character.addItem(state.character, 'dirty_water');
+        Math.random = () => 0;
+        GameEngine.useItem('dirty_water');
+        assert.equal(state.gameOver, true);
+        assert.equal(Storage.hasSave(), false);
+
+        const next = GameEngine.newGame();
+        next.character.health = 1;
+        DATA.encounters.test = { choices: [{ id: 'test', failDamage: 2 }] };
+        Math.random = () => 0.99;
+        GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test');
+        assert.equal(next.gameOver, true);
+        assert.equal(Storage.hasSave(), false);
     }
 };
 

@@ -465,6 +465,7 @@ const GameEngine = {
                 Character.applySanityChange(this.state.character, choice.sanityGain);
                 result.sanity = choice.sanityGain;
             }
+            if (!this.state.character.alive) this.triggerGameOver();
             this.save();
             return result;
         }
@@ -691,6 +692,6 @@ const GameEngine = {
     },
 
     save() {
-        if (this.state) Storage.saveGame(this.state);
+        if (this.state && !this.state.gameOver) Storage.saveGame(this.state);
     }
 };
