@@ -111,6 +111,21 @@ const tests = {
                 for (const item of [trade.give, trade.receive]) assert.ok(DATA.items[item], 'Missing trade item ' + item);
             }
         }
+    },
+    '5': () => {
+        const { DATA } = createGame();
+        const locations = { ...DATA.locations, ...DATA.locationsExtra };
+        for (const [trade, location] of Object.entries({
+            trader_desperate: 'hospital_wing',
+            trader_suspicious: 'alley',
+            trader_caravan: 'farmhouse'
+        })) {
+            assert.ok(DATA.tradeEncounters[trade], 'Missing trade ' + trade);
+            assert.ok(locations[location].encounters.includes(trade), trade + ' missing from ' + location);
+        }
+        for (const trade of Object.keys(DATA.tradeEncounters)) {
+            assert.ok(Object.values(locations).some(location => location.encounters.includes(trade)), 'Unreachable trade ' + trade);
+        }
     }
 };
 

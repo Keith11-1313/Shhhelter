@@ -356,7 +356,7 @@ const DATA = {
         { item: "cloth", chance: 20 },
         { item: "water_bottle", chance: 10 },
       ],
-      encounters: ["shambler_guard", "locked_cabinet", "collapse_risk", "quiet_search"],
+      encounters: ["shambler_guard", "locked_cabinet", "collapse_risk", "quiet_search", "trader_desperate"],
       flavor: "Curtains hang across the ward. A trolley blocks the stairwell."
     },
     pharmacy: {
@@ -436,7 +436,7 @@ const DATA = {
         { item: "lockpick", chance: 5 },
         { item: "nails", chance: 15 },
       ],
-      encounters: ["shambler_guard", "looter_standoff", "rat_nest", "quiet_search"],
+      encounters: ["shambler_guard", "looter_standoff", "rat_nest", "quiet_search", "trader_suspicious"],
       flavor: "Graffiti fading under grime. Something skitters in the dark."
     },
     market: {
@@ -855,7 +855,7 @@ const DATA = {
         { item: "cloth", chance: 15 },
         { item: "herbs", chance: 15 },
       ],
-      encounters: ["quiet_search", "feral_dogs", "trapped_survivor", "rat_nest"],
+      encounters: ["quiet_search", "feral_dogs", "trapped_survivor", "rat_nest", "trader_caravan"],
       flavor: "Chickens used to cluck here. Now there's just feathers and silence."
     },
     barn: {
