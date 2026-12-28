@@ -85,6 +85,32 @@ const tests = {
         assert.equal(state.gameOver, true);
         assert.equal(state.gameOverReason, 'injuries');
         assert.equal(Storage.hasSave(), false);
+    },
+    '4': () => {
+        const { DATA, GameEngine } = createGame();
+        const locations = { ...DATA.locations, ...DATA.locationsExtra };
+        const encounters = { ...DATA.encounters, ...DATA.tradeEncounters };
+        for (const region of Object.values(DATA.regions)) {
+            for (const id of region.locations) assert.ok(locations[id], 'Missing location ' + id);
+        }
+        for (const [id, location] of Object.entries(locations)) {
+            assert.ok(GameEngine.getLocation(id), 'Unreachable location ' + id);
+            for (const drop of location.lootTable) assert.ok(DATA.items[drop.item], id + ': missing item ' + drop.item);
+            for (const encounter of location.encounters) assert.ok(encounters[encounter], id + ': missing encounter ' + encounter);
+        }
+        for (const profession of Object.values(DATA.professions)) {
+            for (const item of profession.startingItems) assert.ok(DATA.items[item], 'Missing starting item ' + item);
+        }
+        for (const encounter of Object.values(DATA.encounters)) {
+            for (const choice of encounter.choices) {
+                for (const item of [choice.cost, choice.rewardItem].filter(Boolean)) assert.ok(DATA.items[item], 'Missing choice item ' + item);
+            }
+        }
+        for (const encounter of Object.values(DATA.tradeEncounters)) {
+            for (const trade of encounter.trades) {
+                for (const item of [trade.give, trade.receive]) assert.ok(DATA.items[item], 'Missing trade item ' + item);
+            }
+        }
     }
 };
 

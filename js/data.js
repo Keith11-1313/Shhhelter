@@ -327,6 +327,38 @@ const DATA = {
 
   // ── Locations ───────────────────────────────────────────────
   locations: {
+    convenience_store: {
+      name: "Abandoned Convenience Store",
+      description: "The shutters are half open. Food and water may remain behind the counter.",
+      dangerLevel: 2,
+      travelAP: 2,
+      lootTable: [
+        { item: "canned_food", chance: 30 },
+        { item: "energy_bar", chance: 25 },
+        { item: "water_bottle", chance: 20 },
+        { item: "dirty_water", chance: 15 },
+        { item: "cloth", chance: 15 },
+        { item: "duct_tape", chance: 10 },
+      ],
+      encounters: ["quiet_search", "rat_nest", "looter_standoff", "survivor_wounded"],
+      flavor: "A strip of price labels hangs from the empty refrigerator."
+    },
+    hospital_wing: {
+      name: "Hospital Wing",
+      description: "The ward is still standing. The supply rooms are deeper inside.",
+      dangerLevel: 3,
+      travelAP: 3,
+      lootTable: [
+        { item: "bandage", chance: 30 },
+        { item: "painkillers", chance: 25 },
+        { item: "antibiotics", chance: 15 },
+        { item: "medkit", chance: 10 },
+        { item: "cloth", chance: 20 },
+        { item: "water_bottle", chance: 10 },
+      ],
+      encounters: ["shambler_guard", "locked_cabinet", "collapse_risk", "quiet_search"],
+      flavor: "Curtains hang across the ward. A trolley blocks the stairwell."
+    },
     pharmacy: {
       name: "Abandoned Pharmacy",
       description: "Shelves mostly cleared, but the back room might have something.",
