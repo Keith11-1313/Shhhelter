@@ -253,6 +253,27 @@ const tests = {
         c.stress = 1;
         GameEngine.adjustStress(-10);
         assert.equal(c.stress, 0);
+    },
+    '11': () => {
+        const { GameEngine, Storage } = createGame();
+        const state = GameEngine.newGame();
+        state.log = Array.from({ length: 250 }, (_, i) => ({
+            text: 'Entry ' + i, day: 1, important: i < 80
+        }));
+        Storage.saveGame(state);
+        assert.equal(GameEngine.loadGame(), true);
+        const log = GameEngine.state.log;
+        assert.equal(log.length, 200);
+        assert.equal(log[0].text, 'Entry 30');
+        assert.equal(log[49].text, 'Entry 79');
+        assert.equal(log[50].text, 'Entry 100');
+        assert.equal(log.at(-1).text, 'Entry 249');
+        for (let i = 0; i < 500; i++) GameEngine.addLog('Routine ' + i);
+        assert.ok(GameEngine.state.log.length <= 200);
+        assert.equal(GameEngine.state.log.at(-1).text, 'Routine 499');
+        GameEngine.state.log = Array.from({ length: 220 }, (_, i) => ({ text: i === 0 ? 'Day 2: Built a shelter' : 'Routine ' + i }));
+        GameEngine.trimLog();
+        assert.equal(GameEngine.state.log[0].text, 'Day 2: Built a shelter');
     }
 };
 

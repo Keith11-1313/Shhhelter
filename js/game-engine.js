@@ -35,8 +35,8 @@ const GameEngine = {
         };
 
         // Opening narrative
-        this.addLog(`Day 1: The sirens stopped. The neighbors are... different now. You find an abandoned townhouse on the edge of the desolate town. It's cold, but it's yours. For now.`);
-        this.addLog(`You are ${character.name}, age ${character.age}. ${character.professionFlavor}`);
+        this.addLog(`Day 1: The sirens stopped. The neighbors are... different now. You find an abandoned townhouse on the edge of the desolate town. It's cold, but it's yours. For now.`, true);
+        this.addLog(`You are ${character.name}, age ${character.age}. ${character.professionFlavor}`, true);
 
         Storage.saveGame(this.state);
         return this.state;
@@ -47,18 +47,30 @@ const GameEngine = {
         if (saved) {
             this.state = saved;
             this.updateTimeOfDay();
+            this.trimLog();
             return true;
         }
         return false;
     },
 
-    addLog(entry) {
+    trimLog() {
+        const log = this.state.log;
+        if (log.length <= 200) return;
+        const older = log.slice(0, -150);
+        const important = older.filter(entry => entry.important ||
+            /\[DEATH\]|: Built |THE CHANGE IS COMPLETE|^Day 1: The sirens stopped|^Survived /.test(entry.text || ""));
+        this.state.log = [...important.slice(-50), ...log.slice(-150)];
+    },
+
+    addLog(entry, important = false) {
         this.state.log.push({
             text: entry,
             day: this.state.day,
             time: this.state.timeOfDay,
-            timestamp: Date.now()
+            timestamp: Date.now(),
+            ...(important ? { important: true } : {})
         });
+        this.trimLog();
     },
 
     getLocation(locId) {
@@ -280,7 +292,7 @@ const GameEngine = {
         }
 
         const logText = `Day ${this.state.day}: Built ${upgrade.name}. ${upgrade.description}`;
-        this.addLog(logText);
+        this.addLog(logText, true);
         this.save();
         return { success: true, log: logText };
     },
@@ -341,7 +353,7 @@ const GameEngine = {
                 if (this.state.mutationCountdown <= 0) {
                     this.state.character.infection = 100;
                     Character.applyInfection(this.state.character, 0); // trigger check
-                    this.addLog(`Night ${this.state.day}: [!] THE CHANGE IS COMPLETE. You are no longer human.`);
+                    this.addLog(`Night ${this.state.day}: [!] THE CHANGE IS COMPLETE. You are no longer human.`, true);
                 } else {
                     this.addLog(`Night ${this.state.day}: [!] ${this.state.mutationCountdown} days until The Change is complete.`);
                 }
@@ -694,8 +706,8 @@ const GameEngine = {
             unknown: "perished in the wasteland"
         };
         const reasonText = reasons[this.state.gameOverReason] || reasons.unknown;
-        this.addLog(`\n[DEATH] ${this.state.character.name} ${reasonText} on Day ${this.state.day}.`);
-        this.addLog(`Survived ${this.state.day} days. Scavenged ${this.state.totalScavenges} times. ${this.state.totalKills} hostiles defeated.`);
+        this.addLog(`\n[DEATH] ${this.state.character.name} ${reasonText} on Day ${this.state.day}.`, true);
+        this.addLog(`Survived ${this.state.day} days. Scavenged ${this.state.totalScavenges} times. ${this.state.totalKills} hostiles defeated.`, true);
         Storage.deleteSave();
     },
 
