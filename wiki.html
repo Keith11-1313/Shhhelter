@@ -34,8 +34,7 @@
         <main class="wiki-content">
             <header class="wiki-header">
                 <h1>Survival Guide</h1>
-                <p>Knowledge is your only advantage in the Silent Zone. Learn the mechanics, manage your resources, and
-                    stay alive.</p>
+                <p>Check the rules for actions, resources and infection in the Silent Zone.</p>
             </header>
 
             <section id="core-mechanics">
@@ -43,15 +42,11 @@
                 <div class="mechanic-card">
                     <h4>The Day/Night Cycle</h4>
                     <p>Survival is divided into two phases. During the <strong>Day</strong>, you have <strong>24 Action
-                            Points (AP)</strong> to spend. You use AP to craft, build shelter upgrades, rest, or travel
-                        to scavenge. Once you run out of AP, you must end the day.</p>
+                            Points (AP)</strong> to spend. Craft, build, rest or travel to scavenge. Select End Day to begin the night, even if you have AP left.</p>
                 </div>
                 <div class="mechanic-card">
                     <h4>The Night</h4>
-                    <p>The <strong>Night</strong> is when the world pushes back. As the day ends, you automatically
-                        consume food and water (increasing Hunger and Thirst). Unpatched windows may cause sickness, and
-                        the infected or desperate survivors might raid your shelter. Random events also occur, testing
-                        your Sanity.</p>
+                    <p>The <strong>Night</strong> begins when you select End Day. Hunger and thirst drain overnight. Unpatched windows can cause sickness, and your shelter may face a raid or a random event.</p>
                 </div>
             </section>
 
@@ -60,14 +55,10 @@
                 <div class="mechanic-card">
                     <h4>Core Stats</h4>
                     <ul>
-                        <li><strong class="color-health">Health:</strong> Determines if you survive encounters. Dropping
-                            to 0 means death.</li>
-                        <li><strong class="color-sanity">Sanity:</strong> Affected by your actions. High sanity helps
-                            you endure, while low sanity leads to madness.</li>
-                        <li><strong class="color-hunger">Hunger:</strong> Drains by 15 every night. If it hits 0, you
-                            take Health and Sanity damage from starvation.</li>
-                        <li><strong class="color-thirst">Thirst:</strong> Drains by 20 every night. If it hits 0, you
-                            take massive Health and Sanity damage from dehydration.</li>
+                        <li><strong class="color-health">Health:</strong> At 0 Health, you die.</li>
+                        <li><strong class="color-sanity">Sanity:</strong> Stress and events affect Sanity. At low Sanity, you can go mad.</li>
+                        <li><strong class="color-hunger">Hunger:</strong> Drains by 15 each night. At 0, starvation reduces Health and Sanity.</li>
+                        <li><strong class="color-thirst">Thirst:</strong> Drains by 20 each night. At 0, dehydration reduces Health and Sanity.</li>
                     </ul>
                 </div>
                 <div class="mechanic-card">
@@ -76,11 +67,11 @@
                         crosses certain thresholds, your body mutates:</p>
                     <ul>
                         <li><strong>10% - Heightened Senses:</strong> +10% Scavenge bonus.</li>
-                        <li><strong>30% - Unnatural Strength:</strong> Stronger in combat, but drains Sanity over time.
+                        <li><strong>30% - Unnatural Strength:</strong> Increases Strength and drains Sanity over time.
                         </li>
                         <li><strong>50% - Night Vision:</strong> Better nocturnal awareness.</li>
-                        <li><strong>70% - Feral Instincts:</strong> Faster reflexes, but a heavy toll on the mind.</li>
-                        <li><strong>90% - The Change:</strong> A 3-day countdown begins before you mutate completely.
+                        <li><strong>70% - Feral Instincts:</strong> Improves reflexes and combat odds, with a Sanity cost.</li>
+                        <li><strong>90% - The Change:</strong> A 3-day countdown begins before the change is complete.
                         </li>
                         <li><strong class="color-health">100% - Lost:</strong> Game Over. You have turned.</li>
                     </ul>
@@ -89,19 +80,18 @@
 
             <section id="professions">
                 <h2>3. Professions</h2>
-                <p>When you start a new game, you're assigned a random profession based on your past life. Each offers
-                    unique stat modifiers and starting items.</p>
+                <p>Each new survivor gets a random profession with its own stat modifiers and starting items.</p>
 
                 <div class="data-grid">
                     <div class="data-card">
                         <h5>Unemployed</h5>
-                        <p>No special skills, but nothing to unlearn either.</p>
+                        <p>No job training or stat bonuses.</p>
                         <div class="data-tags"></div>
                         <p class="prof-starts">Starts with: Energy Bar, Clean Water, Dead Phone</p>
                     </div>
                     <div class="data-card">
                         <h5>Fire Officer</h5>
-                        <p>Trained to run toward danger. Physically elite.</p>
+                        <p>Fire service training adds Strength and Endurance.</p>
                         <div class="data-tags">
                             <span class="data-tag">+2 Strength</span>
                             <span class="data-tag">+3 Endurance</span>
@@ -110,7 +100,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Police Officer</h5>
-                        <p>Armed response training. You came prepared.</p>
+                        <p>Police training adds Strength, Dexterity and Endurance.</p>
                         <div class="data-tags">
                             <span class="data-tag">+1 Strength</span>
                             <span class="data-tag">+2 Dexterity</span>
@@ -120,7 +110,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Nurse</h5>
-                        <p>Medical training keeps others alive. You start with supplies.</p>
+                        <p>Medical training adds Intelligence, Endurance and Dexterity. Start with medical supplies.</p>
                         <div class="data-tags">
                             <span class="data-tag">+3 Intelligence</span>
                             <span class="data-tag">+1 Endurance</span>
@@ -130,7 +120,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Construction Worker</h5>
-                        <p>You know how to build. And how to break.</p>
+                        <p>Construction work adds Strength and Endurance.</p>
                         <div class="data-tags">
                             <span class="data-tag">+3 Strength</span>
                             <span class="data-tag">+2 Endurance</span>
@@ -139,7 +129,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Mechanic</h5>
-                        <p>If it has moving parts, you can fix it. Or weaponize it.</p>
+                        <p>Mechanical work adds Strength, Dexterity and Intelligence.</p>
                         <div class="data-tags">
                             <span class="data-tag">+2 Strength</span>
                             <span class="data-tag">+2 Dexterity</span>
@@ -149,7 +139,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Chef</h5>
-                        <p>You can make anything edible. A rare gift in the wasteland.</p>
+                        <p>Kitchen work adds Intelligence, Endurance and Sanity.</p>
                         <div class="data-tags">
                             <span class="data-tag">+1 Intelligence</span>
                             <span class="data-tag">+2 Endurance</span>
@@ -160,7 +150,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Farmer</h5>
-                        <p>Hands in the earth. Back of steel. You know how to endure.</p>
+                        <p>Farm work adds Strength, Endurance and Sanity.</p>
                         <div class="data-tags">
                             <span class="data-tag">+1 Strength</span>
                             <span class="data-tag">+3 Endurance</span>
@@ -170,7 +160,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Security Guard</h5>
-                        <p>Trained to watch, wait, and act. The night shift prepared you.</p>
+                        <p>Security work adds Strength, Dexterity and Endurance.</p>
                         <div class="data-tags">
                             <span class="data-tag">+2 Strength</span>
                             <span class="data-tag">+1 Dexterity</span>
@@ -180,7 +170,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Electrician</h5>
-                        <p>Wire, circuits, power. You understand systems others don't.</p>
+                        <p>Electrical work adds Intelligence and Dexterity.</p>
                         <div class="data-tags">
                             <span class="data-tag">+3 Intelligence</span>
                             <span class="data-tag">+2 Dexterity</span>
@@ -189,7 +179,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Burglar</h5>
-                        <p>Quick hands, quiet feet. You've always taken what you needed.</p>
+                        <p>A quick touch adds Dexterity and Intelligence.</p>
                         <div class="data-tags">
                             <span class="data-tag">+3 Dexterity</span>
                             <span class="data-tag">+1 Intelligence</span>
@@ -198,7 +188,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Veteran</h5>
-                        <p>Combat-hardened. The battlefield changed, the training didn't.</p>
+                        <p>Service training adds Strength, Dexterity and Endurance.</p>
                         <div class="data-tags">
                             <span class="data-tag">+2 Strength</span>
                             <span class="data-tag">+2 Dexterity</span>
@@ -208,7 +198,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Student</h5>
-                        <p>Young, adaptable, and desperate. The future was supposed to be yours.</p>
+                        <p>Student life adds Dexterity, Intelligence and Sanity.</p>
                         <div class="data-tags">
                             <span class="data-tag">+2 Dexterity</span>
                             <span class="data-tag">+1 Intelligence</span>
@@ -218,7 +208,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Teacher</h5>
-                        <p>Knowledge is survival. You can make something from nothing.</p>
+                        <p>Teaching adds Intelligence and Sanity.</p>
                         <div class="data-tags">
                             <span class="data-tag">+3 Intelligence</span>
                             <span class="data-tag">+2 Sanity</span>
@@ -227,7 +217,7 @@
                     </div>
                     <div class="data-card">
                         <h5>Park Ranger</h5>
-                        <p>Wilderness training and survival instincts. You know the land.</p>
+                        <p>Trail work adds Strength, Dexterity, Endurance and Intelligence.</p>
                         <div class="data-tags">
                             <span class="data-tag">+1 Strength</span>
                             <span class="data-tag">+1 Dexterity</span>
@@ -244,168 +234,155 @@
                 <div class="mechanic-card">
                     <h4>Shelter Actions</h4>
                     <ul>
-                        <li><strong>Clean Debris (4 AP):</strong> Scrounge the rubble for scrap, wood, or cloth.</li>
-                        <li><strong>Patch Windows (6 AP, 2 Wood):</strong> Boarding up windows reduces sickness from the
-                            cold and lowers night raid risks.</li>
-                        <li><strong>Rest (8 AP):</strong> Spend time resting to recover Health and Sanity.</li>
+                        <li><strong>Clean Debris (4 AP):</strong> Clear rubble for scrap, wood or cloth.</li>
+                        <li><strong>Patch Windows (6 AP, 2 Wood):</strong> Board up windows to reduce sickness and night raid risk.</li>
+                        <li><strong>Rest (8 AP):</strong> Rest to recover Health and Sanity.</li>
                     </ul>
                 </div>
                 <div class="mechanic-card">
                     <h4>Key Upgrades</h4>
                     <ul>
-                        <li><strong>Improvised Bench:</strong> Unlocks crafting for basic tools, bandages, and makeshift
-                            weapons.</li>
-                        <li><strong>Alcohol Stove:</strong> Safely cook food and boil dirty water to prevent infection.
+                        <li><strong>Improvised Bench:</strong> Unlocks crafting for tools and supplies.</li>
+                        <li><strong>Alcohol Stove:</strong> Lets you cook food and boil dirty water.
                         </li>
-                        <li><strong>Rain Collector & Water Filter:</strong> Automates gathering and purifying drinking
-                            water.</li>
-                        <li><strong>Barricade & Lookout Post:</strong> Drastically prevents the odds of your belongings
-                            getting stolen during night raids.</li>
+                        <li><strong>Rain Collector & Water Filter:</strong> Collects and purifies water automatically.</li>
+                        <li><strong>Barricade & Lookout Post:</strong> Reduces the chance of losing supplies during night raids.</li>
                     </ul>
                 </div>
             </section>
 
             <section id="scavenging-combat">
                 <h2>5. Scavenging & Combat</h2>
-                <p>Spending AP allows you to travel to different locations within regions like Desolate Town, Industrial
-                    Zone, or the Military Checkpoints. Each area varies in Danger Level and loot tables.</p>
+                <p>Travel costs AP. Locations in the Desolate Town, Industrial Zone and Military Checkpoint have different danger levels and supplies.</p>
                 <div class="mechanic-card">
                     <h4>Encounters</h4>
                     <p>While scavenging, you will face text-based encounters involving shamblers, trapped survivors, or
                         rival looters. Your choices determine the outcome:</p>
                     <ul>
-                        <li><strong>Strength Checks:</strong> Used to fight or force things open. Boosted by your
-                            character stats and equipped weapons.</li>
+                        <li><strong>Strength Checks:</strong> Used when fighting or forcing something open. Equipped weapons can improve the odds.</li>
                         <li><strong>Dexterity Checks:</strong> Used to sneak, dodge, or pick locks.</li>
-                        <li><strong>Intelligence Checks:</strong> Used for dialogue, discovering complex solutions, or
-                            careful extraction.</li>
+                        <li><strong>Intelligence Checks:</strong> Used in conversations and when a careful approach calls for it.</li>
                     </ul>
                 </div>
                 <div class="mechanic-card">
                     <h4>Combat & Weapons</h4>
-                    <p>Without a weapon, fighting gives poor odds. Melee weapons (Bats, Machetes, Fire Axes) provide
-                        steady combat bonuses. Firearms (Pistols, Shotguns) provide massive life-saving bonuses but
-                        require extremely rare ammunition.</p>
+                    <p>Equipped weapons improve combat odds. Firearms need matching ammunition for their full bonus.</p>
                 </div>
             </section>
 
             <section id="items-gear">
                 <h2>6. Items & Gear</h2>
                 <ul>
-                    <li><strong>Food:</strong> Range from Canned Food to Rat Meat (which must be cooked). Consuming raw
-                        rat meat heavily increases infection risk.</li>
-                    <li><strong>Water:</strong> Dirty Water must be boiled using an Alcohol Stove; drinking it raw is
-                        dangerous. Drink Clean Water to restore thirst safely.</li>
-                    <li><strong>Medical:</strong> Bandages stop bleeding, Medkits restore huge Health, and
-                        Antibiotics/Antivirals cure Infection over time.</li>
-                    <li><strong>Scrap & Materials:</strong> Essential for building upgrades. Scrap Metal, Wood, Duct
-                        Tape, and Nails form the backbone of your survival.</li>
+                    <li><strong>Food:</strong> Food ranges from Canned Food to Rat Meat. Cook Rat Meat before eating it.</li>
+                    <li><strong>Water:</strong> Boil Dirty Water at an Alcohol Stove before drinking it. Clean Water restores thirst safely.</li>
+                    <li><strong>Medical:</strong> Bandages and Medkits restore Health. Antibiotics and Antivirals reduce Infection.</li>
+                    <li><strong>Scrap & Materials:</strong> Use Scrap Metal, Wood, Duct Tape and Nails to build upgrades.</li>
                 </ul>
 
                 <h3 style="color: #fff; margin-top: 2rem; margin-bottom: 1rem;">Weapons</h3>
                 <div class="data-grid">
                     <div class="data-card">
                         <h5>Crowbar</h5>
-                        <p>Heavy, reliable. Opens doors too.</p>
+                        <p>A heavy steel bar with a flattened end.</p>
                         <div class="data-tags"><span class="data-tag">+15 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Wrench</h5>
-                        <p>Not ideal, but it'll crack a skull.</p>
+                        <p>A worn steel wrench.</p>
                         <div class="data-tags"><span class="data-tag">+10 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Kitchen Knife</h5>
-                        <p>Sharp. Practical. Terrifying.</p>
+                        <p>A kitchen knife with a short blade.</p>
                         <div class="data-tags"><span class="data-tag">+12 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Baton</h5>
-                        <p>Standard issue. Still effective.</p>
+                        <p>A scuffed standard-issue baton.</p>
                         <div class="data-tags"><span class="data-tag">+13 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Machete</h5>
-                        <p>Cuts through brush. And bone.</p>
+                        <p>A broad blade with a worn grip.</p>
                         <div class="data-tags"><span class="data-tag">+20 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Lead Pipe</h5>
-                        <p>Crude, but it hits hard.</p>
+                        <p>A length of heavy lead pipe.</p>
                         <div class="data-tags"><span class="data-tag">+8 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Baseball Bat</h5>
-                        <p>Aluminum. Dented, but swings true.</p>
+                        <p>The aluminum is dented along the barrel.</p>
                         <div class="data-tags"><span class="data-tag">+14 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Fire Axe</h5>
-                        <p>Red and heavy. Breaks doors and skulls alike.</p>
+                        <p>The red paint has chipped around the head.</p>
                         <div class="data-tags"><span class="data-tag">+22 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Broken Bottle</h5>
-                        <p>Jagged glass. Desperate, but sharp.</p>
+                        <p>A bottle with a jagged edge.</p>
                         <div class="data-tags"><span class="data-tag">+6 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Katana</h5>
-                        <p>Display sword from a collector. Surprisingly sharp.</p>
+                        <p>A collector's display sword.</p>
                         <div class="data-tags"><span class="data-tag">+25 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Golf Club</h5>
-                        <p>A 9-iron. Good for distance swings.</p>
+                        <p>A worn 9-iron.</p>
                         <div class="data-tags"><span class="data-tag">+11 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Hatchet</h5>
-                        <p>Small axe. Quick and deadly.</p>
+                        <p>A small axe with a wooden handle.</p>
                         <div class="data-tags"><span class="data-tag">+18 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Pistol</h5>
-                        <p>9mm semi-auto. Loud, but lethal.</p>
+                        <p>A 9mm pistol. Ammunition is scarce.</p>
                         <div class="data-tags"><span class="data-tag">+30 Combat</span><span
                                 class="data-tag">Firearm</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Revolver</h5>
-                        <p>.38 Special. Six shots. Make them count.</p>
+                        <p>A .38 Special revolver with a six-round capacity.</p>
                         <div class="data-tags"><span class="data-tag">+28 Combat</span><span
                                 class="data-tag">Firearm</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Shotgun</h5>
-                        <p>Pump-action. Devastating up close.</p>
+                        <p>A pump-action shotgun.</p>
                         <div class="data-tags"><span class="data-tag">+40 Combat</span><span
                                 class="data-tag">Firearm</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Hunting Rifle</h5>
-                        <p>Bolt-action. Patient kills.</p>
+                        <p>A bolt-action hunting rifle.</p>
                         <div class="data-tags"><span class="data-tag">+35 Combat</span><span
                                 class="data-tag">Firearm</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Improvised Spear</h5>
-                        <p>Kitchen knife lashed to a stick. Crude but keeps distance.</p>
+                        <p>An improvised spear.</p>
                         <div class="data-tags"><span class="data-tag">+12 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Nail Club</h5>
-                        <p>Wood studded with nails. Ugly. Effective.</p>
+                        <p>A wooden club fitted with nails.</p>
                         <div class="data-tags"><span class="data-tag">+10 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Glass Shiv</h5>
-                        <p>Bottle shard wrapped in cloth. Desperate.</p>
+                        <p>A glass shiv with a cloth grip.</p>
                         <div class="data-tags"><span class="data-tag">+7 Combat</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Makeshift Axe</h5>
-                        <p>Scrap blade bound to a handle. Better than nothing.</p>
+                        <p>A makeshift axe with a scrap metal head.</p>
                         <div class="data-tags"><span class="data-tag">+15 Combat</span></div>
                     </div>
                 </div>
@@ -414,38 +391,38 @@
                 <div class="data-grid">
                     <div class="data-card">
                         <h5>Medkit</h5>
-                        <p>Professional-grade. Precious.</p>
+                        <p>A medical kit with supplies for serious injuries.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-infection)">+35
                                 Health</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Bandage</h5>
-                        <p>Stops the bleeding, at least.</p>
+                        <p>A clean dressing for an injury.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-infection)">+15
                                 Health</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Antibiotics</h5>
-                        <p>Worth more than gold now.</p>
+                        <p>Medication that reduces Infection.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-health)">-20%
                                 Infection</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Antiviral</h5>
-                        <p>Experimental. Might save your humanity.</p>
+                        <p>Experimental medication that reduces Infection.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-health)">-40%
                                 Infection</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Painkillers</h5>
-                        <p>Dulls the pain. Dulls everything.</p>
+                        <p>Pain relief that also restores some Sanity.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-infection)">+10
                                 Health</span><span class="data-tag" style="color:var(--color-sanity)">+5 Sanity</span>
                         </div>
                     </div>
                     <div class="data-card">
                         <h5>Medicinal Herbs</h5>
-                        <p>Bitter tea, but it helps.</p>
+                        <p>Bitter herbs with a small healing effect.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-infection)">+8
                                 Health</span></div>
                     </div>
@@ -456,31 +433,31 @@
                 <div class="data-grid">
                     <div class="data-card">
                         <h5>Canned Food</h5>
-                        <p>Corned beef. Expiry date long gone.</p>
+                        <p>A tin of corned beef past its expiry date.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-hunger)">+30
                                 Hunger</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Energy Bar</h5>
-                        <p>Stale, but calories are calories.</p>
+                        <p>A stale but edible energy bar.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-hunger)">+15
                                 Hunger</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Rice (1 Cup)</h5>
-                        <p>Needs to be cooked. A staple.</p>
+                        <p>A cup of rice. It needs cooking.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-hunger)">+25
                                 Hunger</span><span class="data-tag">Needs Cooking</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Dried Fish</h5>
-                        <p>Salty and pungent. Lasts forever.</p>
+                        <p>Salted fish that keeps for a long time.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-hunger)">+20
                                 Hunger</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Rat Meat</h5>
-                        <p>Don't think about it. Just eat.</p>
+                        <p>Raw meat. Cook it before eating.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-hunger)">+20
                                 Hunger</span><span class="data-tag">Needs Cooking</span><span class="data-tag"
                                 style="color:var(--color-health)">+5% Inf. Risk</span></div>
@@ -491,13 +468,13 @@
                 <div class="data-grid">
                     <div class="data-card">
                         <h5>Clean Water</h5>
-                        <p>Clear and safe. Treasure it.</p>
+                        <p>Clear drinking water.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-thirst)">+40
                                 Thirst</span></div>
                     </div>
                     <div class="data-card">
                         <h5>Dirty Water</h5>
-                        <p>Murky. Risky. Better than nothing.</p>
+                        <p>Cloudy water. Drinking it can raise Infection.</p>
                         <div class="data-tags"><span class="data-tag" style="color:var(--color-thirst)">+30
                                 Thirst</span><span class="data-tag" style="color:var(--color-health)">+8% Inf.
                                 Risk</span></div>

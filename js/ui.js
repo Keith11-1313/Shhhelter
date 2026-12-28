@@ -205,7 +205,7 @@ const UI = {
               GameEngine.endDay();
               if (GameEngine.state.gameOver) { this.showGameOver(); return; }
               this.showScreen("dashboard");
-              this.showToast("A new day begins. 24 AP restored.", "info");
+              this.showToast("New day. 24 AP restored.", "info");
             }
           );
           return;
@@ -213,13 +213,13 @@ const UI = {
         GameEngine.endDay();
         if (GameEngine.state.gameOver) { this.showGameOver(); return; }
         this.showScreen("dashboard");
-        this.showToast("A new day begins. 24 AP restored.", "info");
+        this.showToast("New day. 24 AP restored.", "info");
         return;
     }
     if (result && !result.success) {
       this.showToast(result.reason, "error");
     } else if (result) {
-      this.showToast(result.log || "Done!", "success");
+      this.showToast(result.log || "Action complete", "success");
     }
     if (GameEngine.state.gameOver) { this.showGameOver(); return; }
     this.showScreen("dashboard");
@@ -345,7 +345,7 @@ const UI = {
       case "boil": result = GameEngine.boilWater(); break;
     }
     if (result && !result.success) this.showToast(result.reason, "error");
-    else if (result) this.showToast(result.log || "Done!", "success");
+    else if (result) this.showToast(result.log || "Action complete", "success");
     this.renderShelter();
     this.updateTopBar();
   },
@@ -542,7 +542,7 @@ const UI = {
     if (result.outcome === "success") {
       html += `<h2 class="result-title success">${icon('checkCircle')} Success!</h2>`;
       if (result.loot.length > 0) {
-        html += `<div class="result-loot"><h3>Loot Found:</h3><ul>`;
+        html += `<div class="result-loot"><h3>Supplies found</h3><ul>`;
         result.loot.forEach(l => html += `<li>+ ${l}</li>`);
         html += `</ul></div>`;
       }
@@ -619,7 +619,7 @@ const UI = {
         </div>` : `
         <div class="mutation-section clean">
           <h3>${icon('virus')} Infection: ${c.infection}%</h3>
-          <p>${c.infection > 0 ? "The virus is in your blood. Find antibiotics." : "Clean. For now."}</p>
+          <p>${c.infection > 0 ? "Infection is present. Antibiotics can reduce it." : "No infection detected."}</p>
         </div>`}
         <div class="char-survival">
           <h3>${icon('chartBar')} Survival Record</h3>
@@ -645,7 +645,7 @@ const UI = {
             <span class="item-stat">+${equippedWeapon.combatBonus} Combat</span>
             <button class="unequip-btn" onclick="UI.unequipWeapon()">Unequip</button>
           </div>`
-        : `<p class="equipped-empty">No weapon equipped — fighting barehanded</p>`}
+        : `<p class="equipped-empty">No weapon equipped</p>`}
     </div>`;
 
     const categories = {
@@ -691,7 +691,7 @@ const UI = {
       });
       html += `</div></div>`;
     }
-    if (c.inventory.length === 0) html += `<p class="empty-state">Your pockets are empty. Time to scavenge.</p>`;
+    if (c.inventory.length === 0) html += `<p class="empty-state">Your inventory is empty. Scavenge for supplies.</p>`;
     html += `</div>`;
     container.innerHTML = html;
   },
@@ -749,10 +749,10 @@ const UI = {
     const go = document.getElementById("game-over-screen");
     go.classList.remove("hidden");
     const reasons = {
-      injuries: { title: "DEATH BY INJURIES", iconName: "xCircle", desc: "The wounds were too much. You collapsed and didn't get back up." },
-      madness: { title: "LOST TO MADNESS", iconName: "eyeOff", desc: "Your mind shattered. You wander the streets now, screaming at shadows." },
-      turned: { title: "YOU HAVE TURNED", iconName: "skull", desc: "The infection won. You are one of them now. Hungry. Empty. Different." },
-      unknown: { title: "PERISHED", iconName: "xOctagon", desc: "The wasteland claimed another." },
+      injuries: { title: "DIED OF INJURIES", iconName: "xCircle", desc: "You died from your injuries." },
+      madness: { title: "SANITY LOST", iconName: "eyeOff", desc: "Your sanity gave out. You can no longer survive on your own." },
+      turned: { title: "YOU HAVE TURNED", iconName: "skull", desc: "The infection ran its course. You have turned." },
+      unknown: { title: "SURVIVOR LOST", iconName: "xOctagon", desc: "Your survivor did not make it." },
     };
     const reason = reasons[s.gameOverReason] || reasons.unknown;
     go.innerHTML = `

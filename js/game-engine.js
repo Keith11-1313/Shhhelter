@@ -35,7 +35,7 @@ const GameEngine = {
         };
 
         // Opening narrative
-        this.addLog(`Day 1: The sirens stopped. The neighbors are... different now. You find an abandoned townhouse on the edge of the desolate town. It's cold, but it's yours. For now.`, true);
+        this.addLog(`Day 1: The sirens stopped. You found an empty townhouse on the edge of town. The windows are broken and the rooms are cold.`, true);
         this.addLog(`You are ${character.name}, age ${character.age}. ${character.professionFlavor}`, true);
 
         Storage.saveGame(this.state);
@@ -80,11 +80,11 @@ const GameEngine = {
     // ── Crafting ─────────────────────────────────────────────
     craftItem(recipeId) {
         if (!this.state.shelter.upgrades.improvised_bench) {
-            return { success: false, reason: "You need an Improvised Bench to craft." };
+            return { success: false, reason: "Build an Improvised Bench to craft." };
         }
         const recipe = DATA.craftingRecipes[recipeId];
-        if (!recipe) return { success: false, reason: "Unknown recipe." };
-        if (this.state.ap < recipe.apCost) return { success: false, reason: "Not enough AP." };
+        if (!recipe) return { success: false, reason: "Recipe not found." };
+        if (this.state.ap < recipe.apCost) return { success: false, reason: "Need more AP." };
 
         for (const [itemId, qty] of Object.entries(recipe.ingredients)) {
             const count = Character.getItemCount(this.state.character, itemId);
@@ -108,9 +108,9 @@ const GameEngine = {
     // ── Trading ──────────────────────────────────────────────
     executeTrade(tradeEncId, tradeIndex) {
         const tradeEnc = DATA.tradeEncounters[tradeEncId];
-        if (!tradeEnc) return { success: false, reason: "Unknown trade." };
+        if (!tradeEnc) return { success: false, reason: "Trade not found." };
         const trade = tradeEnc.trades[tradeIndex];
-        if (!trade) return { success: false, reason: "Invalid trade option." };
+        if (!trade) return { success: false, reason: "Trade option not found." };
 
         // Check player has enough items
         const costs = { [trade.give]: trade.giveQty };
@@ -154,8 +154,8 @@ const GameEngine = {
     // ── Region Travel ────────────────────────────────────────
     travelToRegion(regionId) {
         const region = DATA.regions[regionId];
-        if (!region) return { success: false, reason: "Unknown region." };
-        if (this.state.currentRegion === regionId) return { success: false, reason: "Already here." };
+        if (!region) return { success: false, reason: "Region not found." };
+        if (this.state.currentRegion === regionId) return { success: false, reason: "You are already here." };
         if (this.state.ap < region.travelAP) return { success: false, reason: `Need ${region.travelAP} AP to travel.` };
 
         this.state.ap -= region.travelAP;
@@ -194,7 +194,7 @@ const GameEngine = {
 
     // ── Shelter Actions ───────────────────────────────────────
     cleanDebris() {
-        if (!this.canSpendAP(4)) return { success: false, reason: "Not enough AP" };
+        if (!this.canSpendAP(4)) return { success: false, reason: "Need more AP" };
         this.spendAP(4);
         this.state.shelter.debrisCleaned++;
 
@@ -208,11 +208,11 @@ const GameEngine = {
             }
         }
 
-        let logText = `Day ${this.state.day}: Spent hours clearing debris from the shelter.`;
+        let logText = `Day ${this.state.day}: Cleared debris from the shelter.`;
         if (found.length > 0) {
             logText += ` Found: ${found.join(", ")}.`;
         } else {
-            logText += ` Nothing useful in the rubble.`;
+            logText += ` Nothing useful turned up.`;
         }
         this.addLog(logText);
         this.save();
@@ -220,9 +220,9 @@ const GameEngine = {
     },
 
     patchWindow() {
-        if (!this.canSpendAP(6)) return { success: false, reason: "Not enough AP" };
+        if (!this.canSpendAP(6)) return { success: false, reason: "Need more AP" };
         if (this.state.shelter.windowsPatched >= this.state.shelter.maxWindows) {
-            return { success: false, reason: "All windows are patched" };
+            return { success: false, reason: "All windows are boarded up" };
         }
         const cost = { wood: 2 };
         if (!Character.canAfford(this.state.character, cost)) {
@@ -234,7 +234,7 @@ const GameEngine = {
         this.state.shelter.windowsPatched++;
         this.state.shelter.raidRisk = Math.max(0, this.state.shelter.raidRisk - 10);
 
-        const logText = `Day ${this.state.day}: Boarded up a window. The shelter feels a little safer now.`;
+        const logText = `Day ${this.state.day}: Boarded up a window.`;
         this.addLog(logText);
         this.save();
         return { success: true, log: logText };
@@ -242,7 +242,7 @@ const GameEngine = {
 
     rest() {
         const apCost = 8;
-        if (!this.canSpendAP(apCost)) return { success: false, reason: "Not enough AP" };
+        if (!this.canSpendAP(apCost)) return { success: false, reason: "Need more AP" };
         this.spendAP(apCost);
 
         let healthGain = 10;
@@ -258,7 +258,7 @@ const GameEngine = {
         Character.applySanityChange(this.state.character, sanityGain);
         this.adjustStress(-10);
 
-        const logText = `Day ${this.state.day}: Rested for a while. (+${healthGain} Health, +${sanityGain} Sanity)`;
+        const logText = `Day ${this.state.day}: Rested. (+${healthGain} Health, +${sanityGain} Sanity)`;
         this.addLog(logText);
         this.save();
         return { success: true, healthGain, sanityGain, log: logText };
@@ -267,12 +267,12 @@ const GameEngine = {
     // ── Crafting / Upgrades ───────────────────────────────────
     buildUpgrade(upgradeId) {
         const upgrade = DATA.shelterUpgrades[upgradeId];
-        if (!upgrade) return { success: false, reason: "Unknown upgrade" };
+        if (!upgrade) return { success: false, reason: "Upgrade not found" };
         if (this.state.shelter.upgrades[upgradeId]) return { success: false, reason: "Already built" };
         if (upgrade.requires && !this.state.shelter.upgrades[upgrade.requires]) {
             return { success: false, reason: `Requires ${DATA.shelterUpgrades[upgrade.requires].name}` };
         }
-        if (!this.canSpendAP(upgrade.apCost)) return { success: false, reason: "Not enough AP" };
+        if (!this.canSpendAP(upgrade.apCost)) return { success: false, reason: "Need more AP" };
         if (!Character.canAfford(this.state.character, upgrade.cost)) {
             const missing = [];
             for (const [res, amt] of Object.entries(upgrade.cost)) {
@@ -310,7 +310,7 @@ const GameEngine = {
             this.adjustStress(5);
             Character.applyDamage(this.state.character, 10);
             Character.applySanityChange(this.state.character, -5);
-            this.addLog(`Night ${this.state.day}: Your stomach cramps with hunger. You're wasting away. (-10 Health, -5 Sanity)`);
+            this.addLog(`Night ${this.state.day}: Hunger took its toll. (-10 Health, -5 Sanity)`);
         }
 
         // Dehydration
@@ -318,7 +318,7 @@ const GameEngine = {
             this.adjustStress(5);
             Character.applyDamage(this.state.character, 15);
             Character.applySanityChange(this.state.character, -3);
-            this.addLog(`Night ${this.state.day}: Dehydration sets in. Your lips crack, your head pounds. (-15 Health, -3 Sanity)`);
+            this.addLog(`Night ${this.state.day}: Dehydration set in. (-15 Health, -3 Sanity)`);
         }
 
         if ((this.state.character.stress || 0) >= 70) {
@@ -332,7 +332,7 @@ const GameEngine = {
             const sicknessRoll = Math.random() * 100;
             if (sicknessRoll < unpatchedWindows * 15) {
                 Character.applyDamage(this.state.character, 5);
-                this.addLog(`Night ${this.state.day}: Cold air seeps through broken windows. You wake up shivering. (-5 Health)`);
+                this.addLog(`Night ${this.state.day}: The cold through the broken windows cost you 5 Health.`);
             }
         }
 
@@ -340,22 +340,22 @@ const GameEngine = {
         const mutTier = Character.getMutationTier(this.state.character);
         if (mutTier && mutTier.sanityDrain > 0) {
             Character.applySanityChange(this.state.character, -mutTier.sanityDrain);
-            this.addLog(`Night ${this.state.day}: The infection gnaws at your mind. ${mutTier.name} (${mutTier.description}) (-${mutTier.sanityDrain} Sanity)`);
+            this.addLog(`Night ${this.state.day}: ${mutTier.name}. ${mutTier.description} (-${mutTier.sanityDrain} Sanity)`);
         }
 
         // Mutation countdown
         if (this.state.character.infection >= 90 && this.state.character.infection < 100) {
             if (this.state.mutationCountdown < 0) {
                 this.state.mutationCountdown = 3;
-                this.addLog(`Night ${this.state.day}: [!] THE CHANGE IS BEGINNING. You have ${this.state.mutationCountdown} days.`);
+                this.addLog(`Night ${this.state.day}: The Change has begun. ${this.state.mutationCountdown} days remain.`);
             } else {
                 this.state.mutationCountdown--;
                 if (this.state.mutationCountdown <= 0) {
                     this.state.character.infection = 100;
                     Character.applyInfection(this.state.character, 0); // trigger check
-                    this.addLog(`Night ${this.state.day}: [!] THE CHANGE IS COMPLETE. You are no longer human.`, true);
+                    this.addLog(`Night ${this.state.day}: The Change is complete.`, true);
                 } else {
-                    this.addLog(`Night ${this.state.day}: [!] ${this.state.mutationCountdown} days until The Change is complete.`);
+                    this.addLog(`Night ${this.state.day}: ${this.state.mutationCountdown} days remain before The Change is complete.`);
                 }
             }
         }
@@ -418,7 +418,7 @@ const GameEngine = {
     // ── Scavenging ────────────────────────────────────────────
     travelToLocation(locationId) {
         const location = this.getLocation(locationId);
-        if (!location) return { success: false, reason: "Unknown location" };
+        if (!location) return { success: false, reason: "Location not found" };
         if (!this.canSpendAP(location.travelAP)) return { success: false, reason: "Not enough AP to travel" };
 
         this.spendAP(location.travelAP);
@@ -480,7 +480,7 @@ const GameEngine = {
 
     getChoiceRequirement(choice) {
         const character = this.state.character;
-        if (choice.apCost && !this.canSpendAP(choice.apCost)) return "Not enough AP.";
+        if (choice.apCost && !this.canSpendAP(choice.apCost)) return "Need more AP.";
         if (choice.cost && !Character.canAffordItems(character, { [choice.cost]: 1 })) {
             return `Requires ${DATA.items[choice.cost]?.name || choice.cost}.`;
         }
@@ -497,7 +497,7 @@ const GameEngine = {
         const location = this.getLocation(locationId);
         const encounter = DATA.encounters[encounterId];
         const choice = encounter?.choices.find(c => c.id === choiceId);
-        if (!choice) return { success: false, reason: "Invalid choice" };
+        if (!choice) return { success: false, reason: "Choice not found" };
 
         const result = { success: true, outcome: "", loot: [], damage: 0, infection: 0, sanity: 0 };
 
@@ -509,11 +509,11 @@ const GameEngine = {
         // Safe retreat
         if (choice.safe) {
             result.outcome = "retreat";
-            this.addLog(`Day ${this.state.day}: Chose caution. Retreated safely.`);
+            this.addLog(`Day ${this.state.day}: Left the encounter safely.`);
             if (choice.sanityLoss) {
                 Character.applySanityChange(this.state.character, -choice.sanityLoss);
                 result.sanity = -choice.sanityLoss;
-                this.addLog(`  The guilt weighs on you. (-${choice.sanityLoss} Sanity)`);
+                this.addLog(`  Walking away cost ${choice.sanityLoss} Sanity.`);
             }
             if (choice.sanityGain) {
                 Character.applySanityChange(this.state.character, choice.sanityGain);
@@ -536,7 +536,7 @@ const GameEngine = {
 
             // Peaceful resolve — no loot, but no fight
             if (choice.peacefulResolve) {
-                this.addLog(`Day ${this.state.day}: Talked your way out. Both sides walked away.`);
+                this.addLog(`Day ${this.state.day}: Talked your way out of the encounter.`);
                 Character.applySanityChange(this.state.character, 3);
                 result.sanity = 3;
                 this.save();
@@ -569,7 +569,7 @@ const GameEngine = {
                 result.sanity = choice.sanityGain;
             }
 
-            let logText = `Day ${this.state.day}: Success! (${successChance.toFixed(0)}% chance)`;
+            let logText = `Day ${this.state.day}: Succeeded. (${successChance.toFixed(0)}% chance)`;
             if (result.loot.length > 0) logText += ` Found: ${result.loot.join(", ")}.`;
             if (result.sanity > 0) logText += ` (+${result.sanity} Sanity)`;
             this.addLog(logText);
@@ -599,7 +599,7 @@ const GameEngine = {
                 result.infection = choice.failInfection;
             }
 
-            let logText = `Day ${this.state.day}: Failed! (${successChance.toFixed(0)}% chance)`;
+            let logText = `Day ${this.state.day}: Failed. (${successChance.toFixed(0)}% chance)`;
             if (result.damage > 0) logText += ` Took ${result.damage} damage.`;
             if (result.infection > 0) logText += ` Infection +${result.infection}%.`;
             this.addLog(logText);
@@ -623,7 +623,7 @@ const GameEngine = {
 
         if (item.type === "food") {
             if (item.requiresCooking && !this.state.shelter.upgrades.alcohol_stove) {
-                return { success: false, reason: "Needs to be cooked! Build an Alcohol Stove first." };
+                return { success: false, reason: "Build an Alcohol Stove to cook this first." };
             }
             this.state.character.hunger = Math.min(this.state.character.maxHunger, this.state.character.hunger + item.hungerRestore);
             result.effects.push(`+${item.hungerRestore} Hunger`);
@@ -670,7 +670,7 @@ const GameEngine = {
             this.addLog(`Day ${this.state.day}: Used ${item.name}. ${result.effects.join(", ")}`);
         }
         else {
-            return { success: false, reason: "Can't use that item" };
+            return { success: false, reason: "This item cannot be used here" };
         }
 
         if (!this.state.character.alive) this.triggerGameOver();
@@ -680,9 +680,9 @@ const GameEngine = {
 
     boilWater() {
         if (!this.state.shelter.upgrades.alcohol_stove) {
-            return { success: false, reason: "You need an Alcohol Stove to boil water" };
+            return { success: false, reason: "Build an Alcohol Stove to boil water" };
         }
-        if (!this.canSpendAP(2)) return { success: false, reason: "Not enough AP" };
+        if (!this.canSpendAP(2)) return { success: false, reason: "Need more AP" };
         if (!Character.hasItem(this.state.character, "dirty_water")) {
             return { success: false, reason: "No dirty water to boil" };
         }

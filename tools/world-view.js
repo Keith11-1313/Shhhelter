@@ -214,7 +214,7 @@ function sync(){
 }
 function panel(){
   const el=document.createElement('section');el.className='world-panel';
-  el.innerHTML=`<div class="world-stage"><div class="world-backdrop"></div><div class="world-grain"></div><div class="world-caption"><span class="world-kicker">FIELD SURVEY / 3D</span><strong class="world-name"></strong><small class="world-time"></small></div><div class="world-tools"><button type="button" data-world="out" aria-label="Zoom out">−</button><button type="button" data-world="in" aria-label="Zoom in">+</button><button type="button" data-world="reset" title="Reset view">Reset view</button><button type="button" data-world="sound" aria-pressed="false">Sound off</button><button type="button" data-world="quality">Quality: ${quality}</button></div></div><div class="world-foot"><span>Drag to inspect the area</span><span>REGIONAL TERRAIN</span></div>`;
+  el.innerHTML=`<div class="world-stage"><div class="world-backdrop"></div><div class="world-grain"></div><div class="world-caption"><span class="world-kicker">Regional view</span><strong class="world-name"></strong><small class="world-time"></small></div><div class="world-tools"><button type="button" data-world="out" aria-label="Zoom out">−</button><button type="button" data-world="in" aria-label="Zoom in">+</button><button type="button" data-world="reset" title="Reset view">Reset view</button><button type="button" data-world="sound" aria-pressed="false">Sound off</button><button type="button" data-world="quality">Quality: ${quality}</button></div></div><div class="world-foot"><span>Drag to rotate the view</span><span>Regional terrain</span></div>`;
   el.addEventListener('click',e=>{
     const action=e.target.closest('[data-world]')?.dataset.world;if(!action)return;
     if(action==='reset'){yaw=-.22;pitch=.20;distance=['dashboard','scavenge'].includes(view)?10:7;cameraPlace();}
@@ -266,9 +266,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   function refresh(){
     const s=GameEngine.state;if(!s)return;
     const regionName=DATA.regions[s.currentRegion]?.name||'Desolate Town';
-    const labels={shelter:'Shelter interior',inventory:'Supply room',character:'Survivor quarters',log:'Field journal'};
-    document.querySelectorAll('.world-name').forEach(e=>e.textContent=labels[UI.currentScreen]||regionName);
-    document.querySelectorAll('.world-kicker').forEach(e=>e.textContent=labels[UI.currentScreen]?regionName:'Explore the ruins');
+    document.querySelectorAll('.world-name').forEach(e=>e.textContent=regionName);
+    document.querySelectorAll('.world-kicker').forEach(e=>e.textContent='Explore the area');
     document.querySelectorAll('.world-time').forEach(e=>e.textContent=`DAY ${s.day} / ${s.timeOfDay==='night'?'NIGHT':'DAYLIGHT'}`);
     sync();
   }
