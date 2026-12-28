@@ -48,7 +48,7 @@ const Character = {
             return { id: itemId, name: itemId, type: "unknown" };
         });
 
-        return {
+        const result = {
             name: `${firstName} ${lastName}`,
             firstName,
             lastName,
