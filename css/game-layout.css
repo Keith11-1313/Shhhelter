@@ -183,6 +183,21 @@
 .shelter-pad,.shelter-height { display: flex; gap: 4px; }
 .shelter-controls button { min-width: 44px; touch-action: none; }
 .shelter-controls button:active { background: #52614b; }
+.shelter-prop-list { padding: 10px 14px; background: #202a24; color: #e5dfce; }
+.shelter-prop-list summary { cursor: pointer; min-height: 32px; }
+.shelter-prop-list > div,.shelter-interaction-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shelter-prop-list button,.shelter-interaction button {
+  min-height: 44px; padding: 7px 12px; border: 1px solid #65705e;
+  border-radius: 4px; background: #293329; color: #eee9d8; cursor: pointer;
+}
+.shelter-interaction {
+  width: min(420px, calc(100% - 32px)); padding: 20px;
+  border: 1px solid #65705e; border-radius: 6px; background: #202a24; color: #eee9d8;
+}
+.shelter-interaction::backdrop { background: #101812b8; }
+.shelter-interaction-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shelter-interaction-description { margin: 12px 0; color: #c8cbb9; }
+.shelter-interaction button:disabled { opacity: .55; cursor: not-allowed; }
 .inv-item-info p,.craft-info p,.upgrade-info p { color: #c8cbb9; font-size: .85rem; }
 .inv-item-actions,.craft-action { flex-wrap: wrap; }
 #reveal-flavor { color: #eee9d8; }

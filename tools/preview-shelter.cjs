@@ -29,6 +29,37 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
    for(let i=0;i<100;i++){ready=await ev("!!document.querySelector('.shelter-stage canvas') && !!document.querySelector('.shelter-status[hidden]')");if(ready)break;await delay(100);}
    if(!ready)throw Error('Shelter did not load at '+width);
    await delay(1200);
+   if(process.argv.includes('--verify')){
+    const check=async (expr,label)=>{if(!await ev(expr))throw Error('Failed: '+label);};
+    const click=async label=>ev("Array.from(document.querySelectorAll('.shelter-prop-list button')).find(b=>b.textContent==="+JSON.stringify(label)+").click(); true");
+    const action=async prefix=>ev("Array.from(document.querySelectorAll('.shelter-interaction-actions button')).find(b=>b.textContent.startsWith("+JSON.stringify(prefix)+")).click(); true");
+    if(width===1366){
+     for(const type of ['mousePressed','mouseReleased'])
+      await send('Input.dispatchMouseEvent',{type,x:670,y:310,button:'left',clickCount:1});
+     await check("document.querySelector('.shelter-interaction').open && document.querySelector('.shelter-interaction h3').textContent==='Sleeping area'",'3D bed picking');
+     await ev("document.querySelector('.shelter-close').click(); true");
+    }
+    await ev("Character.addItem(GameEngine.state.character,'wood_x2'); Character.addItem(GameEngine.state.character,'scrap_x3'); Character.addItem(GameEngine.state.character,'scrap_x3'); true");
+    await click('North window');
+    await check("document.querySelector('.shelter-interaction').open",'window dialog');
+    await action('Board window');
+    await check("GameEngine.getPatchedWindows().includes(1) && GameEngine.state.ap===18",'window state and AP');
+    await click('Workbench'); await action('Build');
+    await check("GameEngine.state.shelter.upgrades.improvised_bench && !!document.getElementById('shelter-crafting')",'bench build');
+    if(width===1366){
+     await delay(300);
+     const stateShot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+     fs.writeFileSync(path.join(out,'shelter-state.png'),Buffer.from(stateShot.data,'base64'));
+    }
+    await click('Workbench'); await action('Open crafting');
+    await check("!document.querySelector('.shelter-interaction').open",'crafting navigation');
+    await click('Sleeping area'); await action('Sleep');
+    await check("GameEngine.state.ap===4",'rest AP');
+    await click('Supply shelves'); await action('Open inventory');
+    await check("UI.currentScreen==='inventory'",'inventory navigation');
+    console.log('Interaction checks passed at '+width);
+    continue;
+   }
    const info=await ev("JSON.stringify({width:innerWidth,canvas:document.querySelector('.shelter-stage canvas').getBoundingClientRect().toJSON()})");
    console.log(info);
    const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});

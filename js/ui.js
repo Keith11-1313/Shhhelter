@@ -290,7 +290,7 @@ const UI = {
     // Crafting section
     let craftingHtml = '';
     if (s.shelter.upgrades.improvised_bench) {
-      craftingHtml = `<div class="shelter-section"><h3>${icon('tools')} Crafting Bench</h3><div class="craft-grid">`;
+      craftingHtml = `<div id="shelter-crafting" class="shelter-section"><h3>${icon('tools')} Crafting Bench</h3><div class="craft-grid">`;
       for (const [id, recipe] of Object.entries(DATA.craftingRecipes)) {
         const ingredientHtml = Object.entries(recipe.ingredients).map(([itemId, qty]) => {
           const have = Character.getItemCount(c, itemId);
@@ -319,7 +319,7 @@ const UI = {
       }
       craftingHtml += `</div></div>`;
     } else {
-      craftingHtml = `<div class="shelter-section"><h3>${icon('lock')} Crafting</h3><p class="empty-state">Build an Improvised Bench to unlock crafting.</p></div>`;
+      craftingHtml = `<div id="shelter-crafting" class="shelter-section"><h3>${icon('lock')} Crafting</h3><p class="empty-state">Build an Improvised Bench to unlock crafting.</p></div>`;
     }
 
     let statusHtml = `
@@ -338,11 +338,11 @@ const UI = {
     container.innerHTML = statusHtml + actionsHtml + craftingHtml + upgradesHtml;
   },
 
-  shelterAction(action) {
+  shelterAction(action, windowIndex) {
     let result;
     switch (action) {
       case "clean": result = GameEngine.cleanDebris(); break;
-      case "patch": result = GameEngine.patchWindow(); break;
+      case "patch": result = GameEngine.patchWindow(windowIndex); break;
       case "rest": result = GameEngine.rest(); break;
       case "boil": result = GameEngine.boilWater(); break;
     }

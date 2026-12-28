@@ -16,7 +16,10 @@ for(const region of ['town','industrial','rural','checkpoint','shelter']){
   if(region!=='shelter')assert.ok(fs.existsSync(path.join(root,'assets/worlds',region+'-preview.webp')));
   else {
     const names=new Set(gltf.nodes.map(n=>n.name));
-    for(const name of ['Floor','Wall_North','Wall_South','Wall_East','Wall_West','Bed','Workbench','Shelves','Table'])
+    for(const name of ['Floor','Wall_North','Wall_South','Wall_East','Wall_West','Bed','Workbench','Shelves','Table',
+      'Window_Boards_1','Window_Boards_2','Window_Boards_3','Fallen_Masonry',
+      ...['improvised_bench','alcohol_stove','rain_collector','barricade','bed_roll','water_filter','herb_garden','lookout_post']
+        .map(id=>'Upgrade_'+id)])
       assert.ok(names.has(name),`Missing shelter object ${name}`);
   }
   console.log(`${region}: ${gltf.meshes.length} meshes, ${triangles} triangles, ${Math.round(data.length/1024)} KiB`);

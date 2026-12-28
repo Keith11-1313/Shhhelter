@@ -254,6 +254,24 @@ const tests = {
         GameEngine.adjustStress(-10);
         assert.equal(c.stress, 0);
     },
+    '12': () => {
+        const { GameEngine, Character, Storage } = createGame();
+        const state = GameEngine.newGame();
+        Character.addItem(state.character, 'wood_x2');
+        Character.addItem(state.character, 'wood_x2');
+        const ap = state.ap;
+        assert.equal(GameEngine.patchWindow(3).success, true);
+        assert.equal(state.ap, ap - 6);
+        assert.deepEqual(Array.from(GameEngine.getPatchedWindows()), [3]);
+        assert.equal(GameEngine.patchWindow(3).success, false);
+        assert.equal(state.ap, ap - 6);
+        assert.equal(GameEngine.patchWindow().success, true);
+        assert.deepEqual(Array.from(GameEngine.getPatchedWindows()), [3, 1]);
+        delete state.shelter.patchedWindows;
+        Storage.saveGame(state);
+        assert.equal(GameEngine.loadGame(), true);
+        assert.deepEqual(Array.from(GameEngine.getPatchedWindows()), [1, 2]);
+    },
     '11': () => {
         const { GameEngine, Storage } = createGame();
         const state = GameEngine.newGame();

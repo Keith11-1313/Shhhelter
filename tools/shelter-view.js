@@ -26,6 +26,138 @@ export function createShelterViewer(loadAsset) {
     </div>`;
   const stage = element.querySelector('.shelter-stage');
   const status = element.querySelector('.shelter-status');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'shelter-interaction';
+  dialog.innerHTML = `<div class="shelter-interaction-head"><h3></h3>
+    <button type="button" class="shelter-close" aria-label="Close interaction">Close</button></div>
+    <p class="shelter-interaction-description"></p><div class="shelter-interaction-actions"></div>`;
+  element.append(dialog);
+  dialog.querySelector('.shelter-close').addEventListener('click', ()=>dialog.close());
+  const props = {
+    Bed:['Sleeping area','bed'], Workbench:['Workbench','bench'],
+    Shelves:['Supply shelves','inventory'], Cooking_Counter:['Cooking corner','stove'],
+    Water_Drum:['Water drum','water'], Table:['Table lamp','table'],
+    Fallen_Masonry:['Fallen masonry','clean'],
+    Window_Boards_1:['North window','window1'], Window_Boards_2:['West window','window2'],
+    Window_Boards_3:['East window','window3']
+  };
+  for (const [id, label] of Object.entries({
+    improvised_bench:'Improvised Bench', alcohol_stove:'Alcohol Stove',
+    rain_collector:'Rain Collector', barricade:'Barricade', bed_roll:'Bed Roll',
+    water_filter:'Water Filter', herb_garden:'Herb Garden', lookout_post:'Lookout Post'
+  })) props['Upgrade_'+id] = [label, 'upgrade:'+id];
+  const named = new Map(), windowTargets = [];
+  const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+  let model;
+  const access = document.createElement('details');
+  access.className = 'shelter-prop-list';
+  access.innerHTML = '<summary>Explore shelter props</summary><div></div>';
+  element.append(access);
+  const list = access.querySelector('div');
+  const addListItem = (label,action) => {
+    const button=document.createElement('button'); button.type='button'; button.textContent=label;
+    button.addEventListener('click',()=>openInteraction(label,action));
+    list.append(button);
+  };
+  for (const [label,action] of [
+    ['Sleeping area','bed'],['Workbench','bench'],['Supply shelves','inventory'],
+    ['Cooking corner','stove'],['Water drum','water'],['Table lamp','table'],
+    ['Fallen masonry','clean'],['North window','window1'],['West window','window2'],['East window','window3']
+  ]) addListItem(label,action);
+  for (const [name,[label,action]] of Object.entries(props)) {
+    if (name.startsWith('Upgrade_')) addListItem(label,action);
+  }
+  function syncState() {
+    const shelter=GameEngine.state?.shelter;
+    if (!shelter) return;
+    const patched=GameEngine.getPatchedWindows();
+    for (const [name,obj] of named) {
+      if (name.startsWith('Upgrade_')) obj.visible=!!shelter.upgrades[name.slice(8)];
+      if (name.startsWith('Window_Boards_')) obj.visible=patched.includes(Number(name.slice(14)));
+      if (name==='Fallen_Masonry') obj.visible=!shelter.debrisCleaned;
+    }
+    request();
+  }
+  function openInteraction(label,action) {
+    if (!GameEngine.state || blockedUI()) return;
+    clearInput();
+    const s=GameEngine.state, shelter=s.shelter;
+    dialog.querySelector('h3').textContent=label;
+    const description=dialog.querySelector('.shelter-interaction-description');
+    const actions=dialog.querySelector('.shelter-interaction-actions');
+    actions.replaceChildren();
+    const add=(text,fn,disabled=false)=>{
+      const button=document.createElement('button');button.type='button';button.textContent=text;
+      button.disabled=disabled;
+      button.addEventListener('click',()=>{dialog.close();fn();syncState();});
+      actions.append(button);
+    };
+    const use=(text,kind,cost,index)=>add(text+' · '+cost+' AP',()=>UI.shelterAction(kind,index),s.ap<cost);
+    const upgrade=id=>{
+      const data=DATA.shelterUpgrades[id];
+      description.textContent=shelter.upgrades[id]?'Built. '+data.description:data.description;
+      if (!shelter.upgrades[id]) {
+        const locked=data.requires && !shelter.upgrades[data.requires];
+        const affordable=Character.canAfford(s.character,data.cost) && s.ap>=data.apCost && !locked;
+        const cost=Object.entries(data.cost).map(([r,n])=>n+' '+r).join(', ');
+        add('Build · '+data.apCost+' AP / '+cost,()=>UI.buildUpgrade(id),!affordable);
+        if (locked) description.textContent+=' Requires '+DATA.shelterUpgrades[data.requires].name+'.';
+      }
+    };
+    if (action==='bed') { description.textContent='Rest to recover health and sanity.'; use('Sleep','rest',8); }
+    else if (action==='inventory') {
+      description.textContent='Open your inventory to review supplies.';
+      add('Open inventory',()=>UI.showScreen('inventory'));
+    } else if (action==='bench') {
+      if (!shelter.upgrades.improvised_bench) upgrade('improvised_bench');
+      else {
+        description.textContent='Your crafting bench is ready.';
+        add('Open crafting',()=>document.getElementById('shelter-crafting')?.scrollIntoView({behavior:'smooth'}));
+      }
+    } else if (action==='stove') {
+      if (!shelter.upgrades.alcohol_stove) upgrade('alcohol_stove');
+      else { description.textContent='The cooking station is ready.'; use('Boil water','boil',2); }
+    } else if (action==='water') {
+      description.textContent='Review stored water or manage your water upgrades.';
+      add('Open inventory',()=>UI.showScreen('inventory'));
+      if (!shelter.upgrades.water_filter) add('Water filter',()=>openInteraction('Water Filter','upgrade:water_filter'));
+    } else if (action==='table') {
+      description.textContent='A warm lamp lights the shelter table.';
+    } else if (action==='clean') {
+      description.textContent='Clear the fallen masonry for a chance to recover supplies.';
+      use('Clear debris','clean',4);
+    } else if (action.startsWith('window')) {
+      const index=Number(action.slice(6)), patched=GameEngine.getPatchedWindows().includes(index);
+      description.textContent=patched?'This window is boarded up.':'Board this window to reduce exposure. Requires 2 wood.';
+      if (!patched) add('Board window · 6 AP / 2 wood',()=>UI.shelterAction('patch',index),
+        s.ap<6 || Character.getResourceCount(s.character,'wood')<2);
+    } else if (action.startsWith('upgrade:')) {
+      const id=action.slice(8); upgrade(id);
+      if (id==='improvised_bench' && shelter.upgrades[id])
+        add('Open crafting',()=>document.getElementById('shelter-crafting')?.scrollIntoView({behavior:'smooth'}));
+      if (id==='bed_roll' && shelter.upgrades[id]) use('Sleep','rest',8);
+      if (id==='alcohol_stove' && shelter.upgrades[id]) use('Boil water','boil',2);
+    }
+    dialog.showModal();
+  }
+  function pick(event) {
+    if (!model || !camera) return;
+    const rect=renderer.domElement.getBoundingClientRect();
+    pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
+    raycaster.setFromCamera(pointer,camera);
+    const hits=raycaster.intersectObjects([model,...windowTargets],true);
+    for (const hit of hits) {
+      let obj=hit.object, visible=true, prop;
+      for (let p=obj;p;p=p.parent) {
+        if (!p.visible) {visible=false;break;}
+        if (!prop && props[p.name]) prop=props[p.name];
+        if (!prop && p.userData.windowAction) prop=p.userData.windowAction;
+      }
+      if (!visible) continue;
+      if (prop) openInteraction(...prop);
+      break;
+    }
+  }
   let renderer, scene, camera, perspective, ortho, observer, frame = 0, last = 0;
   let cutaway = true;
   let active = false, ready = false, loading = false, yaw = 0, pitch = 0, drag = null;
@@ -102,6 +234,20 @@ export function createShelterViewer(loadAsset) {
           (side==='west' && position.x<-2.3 && direction.x>.2)
         );
       }
+      const sideVisible = side=>walls.find(w=>w.userData.wall_side===side)?.visible;
+      const patched=GameEngine.state ? GameEngine.getPatchedWindows() : [];
+      for (const [index,side] of [[1,'north'],[2,'west'],[3,'east']]) {
+        const boards=named.get('Window_Boards_'+index);
+        if (boards) boards.visible=patched.includes(index) && !!sideVisible(side);
+      }
+      for (const id of ['barricade','lookout_post']) {
+        const obj=named.get('Upgrade_'+id);
+        if (obj) obj.visible=!!GameEngine.state?.shelter.upgrades[id] && !!sideVisible('south');
+      }
+      for (const target of windowTargets) {
+        const wall=walls.find(w=>w.userData.wall_side===target.userData.side);
+        target.visible=!!wall?.visible;
+      }
       renderer.render(scene, camera);
     }
     if (down.size) request();
@@ -158,19 +304,32 @@ export function createShelterViewer(loadAsset) {
       resize();
       const bytes = await loadAsset('shelter');
       const gltf = await new Promise((resolve,reject)=>new GLTFLoader().parse(bytes,'',resolve,reject));
-      scene.add(gltf.scene);
+      model=gltf.scene; scene.add(model);
       gltf.scene.updateMatrixWorld(true);
       gltf.scene.traverse(obj=>{
         if (!obj.isMesh) return;
         obj.castShadow = true; obj.receiveShadow = true;
       });
       gltf.scene.traverse(obj=>{
+        if (props[obj.name]) named.set(obj.name,obj);
         if (obj.userData.wall_side) walls.push(obj);
         if (obj.userData.collider && !obj.userData.wall_side) obstacles.push(new THREE.Box3().setFromObject(obj));
       });
+      for (const [index,side,xyz,size] of [
+        [1,'north',[-.35,1.7,-4.1],[1.6,1.1,.45]],
+        [2,'west',[-4.1,1.65,1.85],[.45,1.1,1.5]],
+        [3,'east',[4.1,1.65,-1.05],[.45,1.1,1.5]]
+      ]) {
+        const target=new THREE.Mesh(new THREE.BoxGeometry(...size),
+          new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+        target.position.set(...xyz);
+        target.userData.side=side;
+        target.userData.windowAction=props['Window_Boards_'+index];
+        scene.add(target);windowTargets.push(target);
+      }
       ready = true;
       status.hidden = true;
-      resize(); request();
+      syncState(); resize(); request();
     } catch (error) {
       console.error('Shelter view could not load', error);
       status.textContent = 'Shelter view unavailable. WebGL is required for the movement test.';
@@ -187,17 +346,23 @@ export function createShelterViewer(loadAsset) {
   element.querySelector('.shelter-reset').addEventListener('click', reset);
   stage.addEventListener('pointerdown', event=>{
     if (event.target !== renderer?.domElement || blockedUI()) return;
-    drag = {id:event.pointerId,x:event.clientX,y:event.clientY};
+    drag = {id:event.pointerId,x:event.clientX,y:event.clientY,
+      startX:event.clientX,startY:event.clientY,moved:false};
     stage.setPointerCapture(event.pointerId);
   });
   stage.addEventListener('pointermove', event=>{
     if (!drag || drag.id!==event.pointerId || blockedUI()) return;
+    if (!drag.moved && Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)<6) return;
+    drag.moved=true;
     if (event.clientX !== drag.x || event.clientY !== drag.y) enterFreeView();
     yaw -= (event.clientX-drag.x)*.005;
     pitch = clamp(pitch-(event.clientY-drag.y)*.005,-1.35,1.35);
     drag.x=event.clientX; drag.y=event.clientY; request();
   });
-  const endDrag = ()=>{drag=null;};
+  const endDrag = event=>{
+    if (drag && event.type==='pointerup' && !drag.moved && !blockedUI()) pick(event);
+    drag=null;
+  };
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
   element.querySelectorAll('[data-move]').forEach(button=>{
@@ -227,7 +392,10 @@ export function createShelterViewer(loadAsset) {
   reset();
   return {
     element,
-    activate() { if (!active) {active=true; last=0; init(); resize(); request();} },
+    activate() {
+      if (!active) {active=true; last=0; init(); resize(); request();}
+      if (ready) syncState();
+    },
     deactivate() {
       active=false; clearInput();
       if (frame) cancelAnimationFrame(frame);

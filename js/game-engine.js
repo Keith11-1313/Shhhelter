@@ -16,6 +16,7 @@ const GameEngine = {
             shelter: {
                 windowsPatched: 0,
                 maxWindows: 3,
+                patchedWindows: [],
                 debrisCleaned: 0,
                 upgrades: {},      // upgradeId: true
                 raidRisk: 60,      // base %
@@ -219,10 +220,22 @@ const GameEngine = {
         return { success: true, found, log: logText };
     },
 
-    patchWindow() {
+    getPatchedWindows() {
+        const shelter = this.state.shelter;
+        return Array.isArray(shelter.patchedWindows) ? shelter.patchedWindows :
+            Array.from({ length: shelter.windowsPatched }, (_, i) => i + 1);
+    },
+
+    patchWindow(windowIndex) {
         if (!this.canSpendAP(6)) return { success: false, reason: "Need more AP" };
         if (this.state.shelter.windowsPatched >= this.state.shelter.maxWindows) {
             return { success: false, reason: "All windows are boarded up" };
+        }
+        const patched = this.getPatchedWindows();
+        const index = windowIndex ?? Array.from({ length: this.state.shelter.maxWindows }, (_, i) => i + 1)
+            .find(i => !patched.includes(i));
+        if (!Number.isInteger(index) || index < 1 || index > this.state.shelter.maxWindows || patched.includes(index)) {
+            return { success: false, reason: "This window is already boarded or unavailable" };
         }
         const cost = { wood: 2 };
         if (!Character.canAfford(this.state.character, cost)) {
@@ -232,6 +245,7 @@ const GameEngine = {
         this.spendAP(6);
         Character.consumeResources(this.state.character, cost);
         this.state.shelter.windowsPatched++;
+        this.state.shelter.patchedWindows = [...patched, index];
         this.state.shelter.raidRisk = Math.max(0, this.state.shelter.raidRisk - 10);
 
         const logText = `Day ${this.state.day}: Boarded up a window.`;

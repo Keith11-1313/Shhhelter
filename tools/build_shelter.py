@@ -193,8 +193,11 @@ for side in ("north","south","east","west"):
         wb(mid,top,right-left+.2,.13,.40,wood,0,.025)
         if bottom:
             wb(mid,bottom,right-left+.25,.14,.46,cap,0,.03)
+            boards=Mesh()
             for j in range(3):
-                wb(mid,bottom+.23+j*.32,right-left-.10,.14,.08,wood,-sign*.18,.012)
+                size=(right-left-.10,.08,.14) if along_x else (.08,right-left-.10,.14)
+                boards.box(wp(mid,bottom+.23+j*.32,-sign*.18),size,wood,.012)
+            boards.finish("Window_Boards_"+str({"north":1,"west":2,"east":3}[side]))
         else:
             for j in range(5):
                 wb(left+.12+j*(right-left-.2)/5,1.15,.17,2.2,.10,wood2,-sign*.12,.012)
@@ -301,18 +304,28 @@ for i in range(4):
     g.box((x,y-.76+i*.105,.65),(1.15,.026,.012),cloth2,.005)
 g.finish("Bed",collider=True)
 
+g=Mesh()
+g.box((-2.8,2.05,.71),(1.18,1.35,.13),cloth2,.06)
+for i in range(8):
+    g.box((-3.31+i*.145,2.05,.785),(.035,1.25,.018),edge,.005)
+g.finish("Upgrade_bed_roll")
+
 # Cooking counter, stove, pots.
 g=Mesh()
 x,y=2.75,2.8
 legs(g,x,y,1.55,.95,.83)
 for i in range(5):
     g.box((x-.72+i*.36,y,.90),(.35,1.28,.14),wood,.025)
-g.box((x-.33,y,.1+.90),(.72,.80,.15),iron,.035)
-for dx in (-.19,.19):
-    g.lathe((x-.33+dx,y,1.085),[(.13,0),(.13,.035)],rust,12)
-pot(g,x-.50,y,1.12,.17)
 pot(g,x+.48,y+.16,.98,.19)
 g.finish("Cooking_Counter",collider=True)
+
+g=Mesh()
+x,y=2.75,2.8
+g.box((x-.33,y,1.06),(.72,.80,.15),iron,.035)
+for dx in (-.19,.19):
+    g.lathe((x-.33+dx,y,1.14),[(.13,0),(.13,.035)],rust,12)
+pot(g,x-.50,y,1.18,.17)
+g.finish("Upgrade_alcohol_stove")
 
 # Workbench with tools, drawer, vice and hanging tool rack.
 g=Mesh()
@@ -322,11 +335,15 @@ for i in range(4):
     g.box((x,y-.42+i*.28,.90),(1.88,.27,.15),wood if i%2 else edge,.025)
 g.box((x,y-.44,.68),(1.25,.19,.22),wood2,.025)
 g.box((x,y-.55,.68),(.25,.06,.055),iron,.015)
+g.finish("Workbench",collider=True)
+
+g=Mesh()
+x,y=0,3.23
 g.box((x-.65,y-.42,1.02),(.22,.22,.17),iron,.025)
 g.beam((x-.18,y-.22,1.01),(x+.33,y+.13,1.01),.045,wood2)
 g.box((x+.30,y+.13,1.04),(.22,.10,.10),iron,.018)
 g.beam((x+.20,y-.30,1.01),(x+.65,y-.16,1.01),.035,tin)
-g.finish("Workbench",collider=True)
+g.finish("Upgrade_improvised_bench")
 
 # Shelving with bottles and tins.
 g=Mesh()
@@ -371,6 +388,43 @@ for h in (.17,.78):
     g.lathe((3.25,.95,h),[(.418,0),(.418,.055)],iron,14)
 g.lathe((3.25,.95,1.06),[(.37,0),(.37,.06),(.12,.09)],blue,14)
 g.finish("Water_Drum",collider=True)
+
+# Structures appear only after their matching upgrades are built.
+g=Mesh()
+for z in (.38,1.16,1.94):
+    g.box((-.25,-3.87,z),(1.55,.15,.18),wood,.025)
+g.beam((-.94,-3.76,.26),(.46,-3.76,2.14),.14,wood2)
+g.finish("Upgrade_barricade")
+
+g=Mesh()
+g.box((1.90,-3.55,.12),(1.05,.60,.18),wood2,.025)
+for dx in (-.40,.40):
+    g.beam((1.90+dx,-3.55,.2),(1.90+dx,-3.55,1.65),.08,wood)
+g.lathe((1.90,-3.55,.22),[(.28,0),(.34,.08),(.34,.80),(.30,.87)],blue,12)
+g.box((1.90,-3.55,1.56),(1.15,.76,.10),tin,.025)
+g.finish("Upgrade_rain_collector")
+
+g=Mesh()
+g.lathe((3.25,.95,1.15),[(.12,0),(.18,.08),(.18,.39),(.09,.46)],cream,10)
+g.lathe((3.25,.95,1.34),[(.185,0),(.185,.12)],cloth2,10)
+g.finish("Upgrade_water_filter")
+
+g=Mesh()
+g.box((3.45,-1.25,.19),(.64,1.28,.33),wood,.035)
+g.box((3.45,-1.25,.37),(.54,1.15,.05),mortar)
+for j in range(5):
+    y=-1.70+j*.23
+    for dx in (-.13,.13):
+        g.beam((3.45,y,.39),(3.45+dx,y,.70),.035,leaf)
+        g.lathe((3.45+dx,y,.66),[(.035,0),(.10,.07),(.025,.14)],leaf2,6)
+g.finish("Upgrade_herb_garden")
+
+g=Mesh()
+for x in (-2.7,-1.7):
+    g.beam((x,-3.86,1.8),(x,-3.86,3.55),.10,wood2)
+g.box((-2.2,-3.86,3.15),(1.18,.40,.15),wood,.025)
+g.box((-2.2,-3.86,3.55),(1.22,.48,.10),tin,.025)
+g.finish("Upgrade_lookout_post")
 
 # Plastic chair and a few loose floor details.
 g=Mesh()
