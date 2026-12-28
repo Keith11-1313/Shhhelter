@@ -157,7 +157,8 @@
 .shelter-view { background: #253137; }
 .shelter-stage {
   position: relative;
-  height: clamp(300px, 55vh, 640px);
+  height: clamp(300px, 62vh, 700px);
+  background: radial-gradient(ellipse at 50% 45%, #40504e 0%, #29383a 46%, #202b30 100%);
   overflow: hidden;
 }
 .shelter-stage canvas { display: block; width: 100%; height: 100%; margin: 0 auto; touch-action: none; cursor: grab; }

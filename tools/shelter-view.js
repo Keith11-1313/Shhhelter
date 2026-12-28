@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// The grey-box viewer is independent of game time and action points.
+// The shelter viewer is independent of game time and action points.
 export function createShelterViewer(loadAsset) {
   const element = document.createElement('section');
   element.className = 'world-panel shelter-view';
   element.innerHTML = `
     <div class="shelter-stage">
-      <div class="shelter-view-label">Shelter / movement test</div>
+      <div class="shelter-view-label">Shelter / cutaway</div>
       <button type="button" class="shelter-reset">Reset view</button>
       <p class="shelter-status" role="status">Loading shelter…</p>
     </div>
@@ -26,7 +26,8 @@ export function createShelterViewer(loadAsset) {
     </div>`;
   const stage = element.querySelector('.shelter-stage');
   const status = element.querySelector('.shelter-status');
-  let renderer, scene, camera, observer, frame = 0, last = 0;
+  let renderer, scene, camera, perspective, ortho, observer, frame = 0, last = 0;
+  let cutaway = true;
   let active = false, ready = false, loading = false, yaw = 0, pitch = 0, drag = null;
   const keys = new Set(), held = new Map(), obstacles = [], walls = [];
   const position = new THREE.Vector3();
@@ -39,6 +40,8 @@ export function createShelterViewer(loadAsset) {
     if (active && !frame && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function reset() {
+    cutaway = true;
+    if (ortho) { camera = ortho; resize(); }
     position.set(3.5, 7.5, 3.5);
     const dir = new THREE.Vector3(0, .2, 0).sub(position).normalize();
     yaw = Math.atan2(-dir.x, -dir.z);
@@ -46,11 +49,16 @@ export function createShelterViewer(loadAsset) {
     keys.clear(); held.clear(); last = 0;
     request();
   }
+  function enterFreeView() {
+    if (!cutaway || !perspective) return;
+    cutaway = false; camera = perspective; resize();
+  }
   function clearInput() {
     keys.clear(); held.clear(); drag = null; last = 0;
   }
   function overlaps(x, y, z) {
     const r = .22;
+    if (Math.abs(x)+Math.abs(z)>7.0) return true;
     return obstacles.some(b => x+r>b.min.x && x-r<b.max.x &&
       z+r>b.min.z && z-r<b.max.z && y+r>b.min.y && y-r<b.max.y);
   }
@@ -77,8 +85,13 @@ export function createShelterViewer(loadAsset) {
       move(Number(down.has('forward'))-Number(down.has('back')),
         Number(down.has('right'))-Number(down.has('left')),
         Number(down.has('up'))-Number(down.has('down')), dt);
-      camera.position.copy(position);
-      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      if (cutaway) {
+        camera.position.set(10,13,10);
+        camera.lookAt(0,1.1,0);
+      } else {
+        camera.position.copy(position);
+        camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      }
       const direction = camera.getWorldDirection(new THREE.Vector3());
       for (const wall of walls) {
         const side = wall.userData.wall_side;
@@ -96,31 +109,39 @@ export function createShelterViewer(loadAsset) {
   }
   function resize() {
     if (!renderer || !stage.clientWidth || !stage.clientHeight) return;
-    const width = Math.min(stage.clientWidth, Math.round(stage.clientHeight*1.8));
+    const width = Math.min(stage.clientWidth, Math.round(stage.clientHeight*1.3));
     renderer.setSize(width, stage.clientHeight, false);
     renderer.domElement.style.width = width+'px';
-    camera.aspect = width / stage.clientHeight;
+    const aspect = width / stage.clientHeight;
+    perspective.aspect = aspect;
     // Keep the entire starting cutaway visible on narrow screens.
-    camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(
-      Math.tan(THREE.MathUtils.degToRad(82/2))*Math.max(1, 1.35/camera.aspect)
+    perspective.fov = THREE.MathUtils.radToDeg(2*Math.atan(
+      Math.tan(THREE.MathUtils.degToRad(82/2))*Math.max(1, 1.35/aspect)
     ));
-    camera.updateProjectionMatrix();
+    perspective.updateProjectionMatrix();
+    const h = Math.max(11.5, 13.2/aspect);
+    ortho.left = -h*aspect/2; ortho.right = h*aspect/2;
+    ortho.top = h/2; ortho.bottom = -h/2;
+    ortho.updateProjectionMatrix();
     request();
   }
   async function init() {
     if (loading || ready) return;
     loading = true;
     try {
-      renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'low-power'});
+      renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'low-power'});
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.35;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       stage.prepend(renderer.domElement);
       renderer.domElement.setAttribute('aria-label', 'Shelter movement view');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x253137);
-      camera = new THREE.PerspectiveCamera(70, 1, .05, 80);
+      perspective = new THREE.PerspectiveCamera(70, 1, .05, 80);
+      ortho = new THREE.OrthographicCamera(-7,7,5.25,-5.25,.05,80);
+      camera = cutaway ? ortho : perspective;
       scene.add(new THREE.HemisphereLight(0xc5d8e5, 0x566069, 1.8));
       const sun = new THREE.DirectionalLight(0xffe1b3, 2.2);
       sun.position.set(-4, 10, 5);
@@ -130,6 +151,9 @@ export function createShelterViewer(loadAsset) {
       sun.shadow.camera.updateProjectionMatrix();
       sun.shadow.normalBias = .03;
       scene.add(sun);
+      const lamp = new THREE.PointLight(0xffb65c, 3, 3.6, 2);
+      lamp.position.set(.03, 1.38, .35);
+      scene.add(lamp);
       observer = new ResizeObserver(resize); observer.observe(stage);
       resize();
       const bytes = await loadAsset('shelter');
@@ -155,7 +179,7 @@ export function createShelterViewer(loadAsset) {
   document.addEventListener('keydown', event=>{
     if (!active || !ready || blockedUI() || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
     const moveKey = keyMap[event.code];
-    if (moveKey) { event.preventDefault(); keys.add(moveKey); request(); }
+    if (moveKey) { event.preventDefault(); enterFreeView(); keys.add(moveKey); request(); }
   });
   document.addEventListener('keyup', event=>{ if (keyMap[event.code]) keys.delete(keyMap[event.code]); });
   window.addEventListener('blur', clearInput);
@@ -168,6 +192,7 @@ export function createShelterViewer(loadAsset) {
   });
   stage.addEventListener('pointermove', event=>{
     if (!drag || drag.id!==event.pointerId || blockedUI()) return;
+    if (event.clientX !== drag.x || event.clientY !== drag.y) enterFreeView();
     yaw -= (event.clientX-drag.x)*.005;
     pitch = clamp(pitch-(event.clientY-drag.y)*.005,-1.35,1.35);
     drag.x=event.clientX; drag.y=event.clientY; request();
@@ -179,6 +204,7 @@ export function createShelterViewer(loadAsset) {
     const action=button.dataset.move;
     button.addEventListener('pointerdown', event=>{
       if (!active || blockedUI()) return;
+      enterFreeView();
       event.preventDefault(); held.set(event.pointerId,action);
       if (ready) move(Number(action==='forward')-Number(action==='back'),
         Number(action==='right')-Number(action==='left'),
@@ -191,6 +217,7 @@ export function createShelterViewer(loadAsset) {
     button.addEventListener('lostpointercapture', release);
     button.addEventListener('click', event=>{
       if (event.detail!==0 || !active || !ready || blockedUI()) return;
+      enterFreeView();
       move(Number(action==='forward')-Number(action==='back'),
         Number(action==='right')-Number(action==='left'),
         Number(action==='up')-Number(action==='down'), .12);
