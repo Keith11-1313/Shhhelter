@@ -62,6 +62,9 @@ body::before {
 .sidebar-logo {
     margin-bottom: 2rem;
     flex-shrink: 0;
+    padding: 1rem .8rem;
+    background: linear-gradient(0deg, #19211ce8, #19211c40), url('../assets/worlds/town-hero.webp') center / cover;
+    border-bottom: 1px solid #58634d;
 }
 
 .sidebar-logo h2 {

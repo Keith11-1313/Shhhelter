@@ -1,0 +1,7 @@
+{
+  "name": "project-resurgence",
+  "private": true,
+  "scripts": {"build:worlds": "node tools/build-web.cjs"},
+  "dependencies": {"three": "0.187.0"},
+  "devDependencies": {"esbuild": "^0.25.0"}
+}

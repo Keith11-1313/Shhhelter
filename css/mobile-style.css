@@ -4,6 +4,7 @@
 
 /* ── Tablet ── */
 @media (max-width: 900px) {
+    .hero { background-attachment: scroll; }
     .hero-inner {
         padding: 6rem 4vw 3rem;
     }

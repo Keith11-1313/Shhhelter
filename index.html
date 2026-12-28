@@ -9,9 +9,6 @@
   <title>Project Resurgence: The Silent Zone</title>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%23f59e0b'>R</text></svg>">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet">
 
   <style>
     *,
@@ -23,13 +20,13 @@
     }
 
     :root {
-      --bg: #0a0c14;
-      --bg-card: #0f1220;
-      --bg-card2: #13172a;
-      --text: #e2e8f0;
-      --muted: #64748b;
-      --sub: #94a3b8;
-      --amber: #f59e0b;
+      --bg: #171c1b;
+      --bg-card: #222a27;
+      --bg-card2: #2c3530;
+      --text: #eee9d8;
+      --muted: #929b89;
+      --sub: #b6baaa;
+      --amber: #d8a85f;
       --amber-dim: rgba(245, 158, 11, 0.12);
       --amber-border: rgba(245, 158, 11, 0.22);
       --red: #ef4444;
@@ -71,14 +68,14 @@
       grid-template-rows: 1fr auto;
       position: relative;
       overflow: hidden;
-      background: url('assets/banner.png') center center / cover no-repeat fixed;
+      background: url('assets/worlds/town-hero.webp') center center / cover no-repeat fixed;
     }
 
     .hero::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: rgba(10, 12, 20, 0.78);
+      background: linear-gradient(90deg,rgba(20,27,23,.92),rgba(25,32,26,.54) 62%,rgba(20,27,23,.65));
       z-index: 0;
     }
 
