@@ -112,7 +112,94 @@ def plant(x,y,z):
    (x+u*.95,y+v*.95,z+.92),(x+u*.48+v*.18,y+v*.48-u*.18,z+1.18)],
    [(0,1,2),(0,2,3)],'leaf')
 
+def town_layout():
+ # Three staggered street buildings with open fronts for the game camera.
+ outline=[(-10,-6.8),(-8.8,-8.1),(-3,-8.4),(2,-8),(8.5,-7.5),(10.5,-5.5),(10.2,5.5),(8.6,7.6),(2,8.1),(-7.8,7.5),(-10.5,5.5)]
+ prism('Town earth',outline,-.85,-.25,'soil')
+ prism('Street foundation',outline,-.25,.08,'slab')
+ buildings=[(-6.4,1.1,-.12,3.6),(0,2.1,.06,3.1),(6.3,.7,.16,3.9)]
+ for index,(cx,cy,turn,height) in enumerate(buildings):
+  before=set(bpy.context.scene.objects)
+  rounded('Building floor',cx,cy,.08,5.5,5.9,.16,.45,'tile' if index==1 else 'cement')
+  # A curved corner flows into the rear wall.
+  points=[(cx-2.65,cy+.3),(cx-2.65,cy+1.5)]
+  points += [(cx-1.45+1.2*math.cos(math.pi-j*math.pi/8),
+              cy+1.5+1.2*math.sin(math.pi-j*math.pi/8)) for j in range(1,5)]
+  points += [(cx-.4,cy+2.7),(cx+.5,cy+2.7)]
+  wall('Curved house corner',points,.28,[height-.7,height,height-.15,height,height-.2,height,height-.5,height-.8],'plaster')
+  rear_mat='brick' if index==2 else 'plaster'
+  for left,right in [(cx+.65,cx+.98),(cx+2.05,cx+2.6)]:
+   wall('Window pier',[(left,cy+2.7),(right,cy+2.7)],.28,[height-.65,height-.9],rear_mat)
+  wall('Window sill',[(cx+.98,cy+2.7),(cx+2.05,cy+2.7)],.28,[1.0,.88],rear_mat)
+  if index!=2:
+   wall('Window lintel',[(cx+.98,cy+2.7),(cx+2.05,cy+2.7)],.28,[height-.6,height-.8],rear_mat,height-.95)
+  for dx in [.99,2.04]:
+   bar('Window frame',(cx+dx,cy+2.53,.98),(cx+dx,cy+2.53,height-.9),.07,'wood')
+  wall('Side wall',[(cx+2.6,cy+2.7),(cx+2.6,cy+1.3),(cx+2.6,cy)],.27,[height-.9,1.8,.65],'cement')
+  # Low broken street walls expose the rooms and leave doorways clear.
+  wall('Street wall remnant',[(cx-2.6,cy-2.5),(cx-1.8,cy-2.5),(cx-1.25,cy-2.5)],.25,[1.5,.85,.48],'brick')
+  if index==1:
+   arch(cx+.45,cy-.3,.24,.82,.26,1.45)
+   for dx in [-2,-1.3,-.6,.1,.8,1.5]:
+    rounded('Shop awning slat',cx+dx,cy-1.9,2.55,.63,1.1,.09,.08,'teal' if int((dx+2)*10)%2 else 'paint')
+   rounded('Shop sign',cx-.2,cy-1.4,2.75,3.7,.20,.45,.12,'wood')
+   bpy.ops.object.text_add(location=(cx-.2,cy-1.515,2.81),rotation=(math.pi/2,0,0))
+   sign=bpy.context.object;sign.data.body='SARI-SARI';sign.data.align_x='CENTER';sign.data.size=.36
+   bpy.ops.object.convert(target='MESH');sign=bpy.context.object;sign.data.materials.append(mats['plaster'])
+   rounded('Shop counter',cx+.6,cy+.35,.25,1.9,.65,1.05,.20,'wood')
+   rounded('Counter top',cx+.6,cy+.35,1.30,2.0,.76,.12,.22,'tile')
+   for dx in [-1.8,1.5]:bar('Awning support',(cx+dx,cy-2.35,.25),(cx+dx,cy-2.35,2.55),.10,'steel')
+   furniture(cx-1.1,cy+1.2,2)
+  elif index==0:
+   furniture(cx-.3,cy+1.1,0)
+   wall('Interior partition',[(cx-2.4,cy+.2),(cx-1.4,cy+.2)],.23,[2.1,.6],'plaster')
+   stairs(cx+.4,cy-1.6)
+   arc=[(cx-1.8+1.6*math.cos(a),cy-1.5+1.6*math.sin(a)) for a in [0,.3,.6,.9,1.2,1.5]]
+   wall('Curved veranda edge',arc,.18,[.42,.55,.8,.65,1.15,1.4],'plaster')
+  else:
+   furniture(cx+.4,cy+1.1,1)
+   arc=[(cx-1.5+1.25*math.cos(a),cy-.2+1.25*math.sin(a)) for a in [0,.3,.6,.9,1.2,1.5]]
+   wall('Collapsed curved partition',arc,.26,[.5,.9,1.7,1.4,2.2,2.6],'brick')
+   wall('Upper wall remnant',[(cx-2.5,cy+1.6),(cx-2.4,cy+2.1),(cx-1.7,cy+2.6)],.25,
+        [height+.3,height+1.3,height+.6],'brick',height-.3)
+  for dx in [-1.8,-.5,.8,1.9]:
+   if random.random()<.23:continue
+   bar('Exposed joist',(cx+dx,cy+1.2,height-.12),(cx+dx,cy+2.7,height-.12),.14,'wood')
+  prism('Broken roof section',[(cx-2.4,cy+1.6),(cx-.9,cy+1.5),(cx-.6,cy+2.6),(cx-2.3,cy+2.6)],height-.05,height+.12,'slab')
+  for dx in [-1.8,-.6,.9,1.8]:scar(cx+dx,cy+2.53,height-.55,.85)
+  for n in range(12):
+   x=cx+random.uniform(-2.4,2.4);y=cy+random.uniform(-2.6,2.4)
+   rock(x,y,.28,random.uniform(.10,.32),random.choice(['brick','cement','slab']))
+  for n in range(3):plant(cx+random.uniform(-2.3,2.3),cy+2.8,.24)
+  bpy.context.view_layer.update()
+  pivot=Vector((cx,cy,0))
+  transform=Matrix.Translation(pivot) @ Matrix.Rotation(turn,4,'Z') @ Matrix.Translation(-pivot)
+  for ob in set(bpy.context.scene.objects)-before:ob.matrix_world=transform @ ob.matrix_world
+ # Broken pavement and overgrowth connect the street.
+ for j in range(22):
+  x=-9.2+j*.87;y=-4.6+math.sin(j*.28)*.45
+  rounded('Pavement',x,y,.09,.79,.76,.07,.14,'slab',random.uniform(-.15,.15))
+ for n in range(42):
+  rock(random.uniform(-9.5,9.5),random.uniform(-7,-3.4),.14,random.uniform(.08,.32),random.choice(['brick','cement','soil']))
+ for x,y in [(-8,-5.4),(-4,-6.4),(3,-5.7),(8,-5.8),(-9,4),(9,4)]:
+  plant(x,y,.12);plant(x+.4,y+.2,.12)
+
+def finish_region(region):
+ # Consolidate by material for a small draw-call budget.
+ for mat in mats.values():
+  obs=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.data.materials and o.data.materials[0]==mat]
+  if not obs:continue
+  bpy.ops.object.select_all(action='DESELECT')
+  for o in obs:o.select_set(True)
+  bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.join()
+  bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+  obs[0].name=region+'_'+mat.name
+ bpy.ops.object.select_all(action='DESELECT')
+ bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,region+'.blend'))
+ bpy.ops.export_scene.gltf(filepath=os.path.join(out,region+'.glb'),export_format='GLB',export_yup=True)
+
 for idx,region in enumerate(['town','industrial','rural','checkpoint']):
+ if os.environ.get('RESURGENCE_REGION') and region!=os.environ['RESURGENCE_REGION']:continue
  random.seed(180+idx)
  bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
  for m in list(bpy.data.materials):bpy.data.materials.remove(m)
@@ -120,6 +207,10 @@ for idx,region in enumerate(['town','industrial','rural','checkpoint']):
  for name,col in palette.items():
   m=bpy.data.materials.new(name);m.diffuse_color=(*col,1);m.use_nodes=True
   p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*col,1);p.inputs['Roughness'].default_value=.94;mats[name]=m
+ if region=='town':
+  town_layout()
+  finish_region(region)
+  continue
  outline=[(-10,-6.8),(-8.8,-8.1),(-3,-8.4),(2,-8.0),(8.5,-7.5),(10.5,-5.5),(10.2,5.5),(8.6,7.6),(2,8.1),(-7.8,7.5),(-10.5,5.5)]
  prism('Earth edge',outline,-.85,-.25,'soil');prism('Exposed foundation',outline,-.25,.08,'slab')
  # Three connected rooms, with a curved rear corner and open foreground.
@@ -226,15 +317,4 @@ for idx,region in enumerate(['town','industrial','rural','checkpoint']):
  else:
   for x in [-7,-6.2,6,6.8]:
    rounded('Clay pot',x,-3.7,.13,.58,.58,.55,.26,'brick');plant(x,-3.7,.68)
- # Consolidate by material for a small draw-call budget.
- for mat in mats.values():
-  obs=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.data.materials and o.data.materials[0]==mat]
-  if not obs:continue
-  bpy.ops.object.select_all(action='DESELECT')
-  for o in obs:o.select_set(True)
-  bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.join()
-  bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
-  obs[0].name=region+'_'+mat.name
- bpy.ops.object.select_all(action='DESELECT')
- bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,region+'.blend'))
- bpy.ops.export_scene.gltf(filepath=os.path.join(out,region+'.glb'),export_format='GLB',export_yup=True)
+ finish_region(region)

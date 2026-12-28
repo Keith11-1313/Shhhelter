@@ -11,6 +11,10 @@ mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.
 ground.data.materials.append(mat)
 bpy.ops.object.camera_add(location=(-5,-11,4.8))
 cam=bpy.context.object;aim(cam,(0,2,1.7));cam.data.lens=30;scene.camera=cam
+if '--wide' in sys.argv:
+ cam.location=(13,-22,17)
+ aim(cam,(0,0,1.1))
+ cam.data.type='ORTHO';cam.data.ortho_scale=25
 bpy.ops.object.light_add(type='SUN',location=(-12,-8,16))
 sun=bpy.context.object;sun.data.energy=3.2;sun.data.color=(1,.79,.51);sun.data.angle=.08;aim(sun,(0,0,0))
 bpy.ops.object.light_add(type='AREA',location=(1,0,12))
@@ -39,6 +43,9 @@ for material in bpy.data.materials:
  links.new(fine.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs['Normal'],bsdf.inputs['Normal'])
 scene.render.engine='CYCLES';scene.cycles.samples=20;scene.cycles.use_denoising=True
 scene.render.resolution_x=1280;scene.render.resolution_y=720;scene.render.resolution_percentage=100
+if '--wide' in sys.argv:
+ scene.cycles.samples=12
+ scene.render.resolution_x=960;scene.render.resolution_y=540
 scene.view_settings.view_transform='AgX'
 scene.render.image_settings.file_format='PNG';scene.render.filepath=out
 bpy.ops.render.render(write_still=True)
