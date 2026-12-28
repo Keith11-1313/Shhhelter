@@ -154,6 +154,7 @@ const GameEngine = {
             this.addLog(`Day ${this.state.day}: [!] Ambushed after the trade! (-${dmg} Health)`);
         }
 
+        if (!this.state.character.alive) this.triggerGameOver();
         this.save();
         return result;
     },

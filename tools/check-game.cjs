@@ -68,6 +68,23 @@ const tests = {
         GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test');
         assert.equal(next.gameOver, true);
         assert.equal(Storage.hasSave(), false);
+    },
+    '3': () => {
+        const { DATA, GameEngine, Character, Storage, Math } = createGame();
+        const state = GameEngine.newGame();
+        state.character.health = 1;
+        state.character.inventory = [];
+        Character.addItem(state.character, 'energy_bar');
+        DATA.tradeEncounters.test = {
+            trades: [{ give: 'energy_bar', giveQty: 1, receive: 'water_bottle', receiveQty: 1 }],
+            dangerAfter: true, ambushChance: 100, ambushDamage: 2
+        };
+        Math.random = () => 0;
+        const result = GameEngine.executeTrade('test', 0);
+        assert.equal(result.ambush, true);
+        assert.equal(state.gameOver, true);
+        assert.equal(state.gameOverReason, 'injuries');
+        assert.equal(Storage.hasSave(), false);
     }
 };
 

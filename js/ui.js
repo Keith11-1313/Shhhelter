@@ -475,6 +475,7 @@ const UI = {
   executeTrade(tradeEncId, tradeIndex) {
     const result = GameEngine.executeTrade(tradeEncId, tradeIndex);
     if (!result.success) { this.showToast(result.reason, "error"); return; }
+    if (GameEngine.state.gameOver) { this.tradeState = null; this.showGameOver(); return; }
     this.showToast(`Traded ${result.gave} for ${result.received}!`, "success");
     if (result.ambush) {
       this.showToast(`Ambushed! -${result.ambushDamage} Health!`, "error");
