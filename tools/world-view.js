@@ -287,6 +287,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const original=UI.showScreen;
   UI.showScreen=function(...args){const result=original.apply(this,args);refresh();return result;};
   function refresh(){
+    shelterViewer?.syncTestControls();
     const s=GameEngine.state;if(!s)return;
     const regionName=DATA.regions[s.currentRegion]?.name||'Desolate Town';
     document.querySelectorAll('.world-name').forEach(e=>e.textContent=regionName);

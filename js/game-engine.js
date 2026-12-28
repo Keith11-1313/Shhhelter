@@ -4,8 +4,52 @@
 
 const GameEngine = {
     state: null,
+    shelterTestSnapshot: null,
+
+    startShelterTest() {
+        if (!this.state || this.shelterTestSnapshot) return false;
+        this.shelterTestSnapshot = this.state;
+        this.state = JSON.parse(JSON.stringify(this.state));
+        this.state.shelter = {
+            windowsPatched: 0, maxWindows: 3, patchedWindows: [],
+            debrisCleaned: 0, upgrades: {}, raidRisk: 60
+        };
+        Storage.temporary = true;
+        this.refillShelterTest();
+        return true;
+    },
+
+    refillShelterTest() {
+        if (!this.shelterTestSnapshot) return false;
+        const needed = { wood: 6 };
+        for (const upgrade of Object.values(DATA.shelterUpgrades)) {
+            for (const [resource, amount] of Object.entries(upgrade.cost)) {
+                needed[resource] = (needed[resource] || 0) + amount;
+            }
+        }
+        for (const [resource, amount] of Object.entries(needed)) {
+            const missing = amount - Character.getResourceCount(this.state.character, resource);
+            if (missing <= 0) continue;
+            const itemId = Object.keys(DATA.items).find(id =>
+                DATA.items[id].type === "material" && DATA.items[id].resource === resource);
+            if (itemId && Character.addItem(this.state.character, itemId)) {
+                this.state.character.inventory.at(-1).amount = missing;
+            }
+        }
+        this.state.ap = this.state.maxAP;
+        return true;
+    },
+
+    endShelterTest() {
+        if (!this.shelterTestSnapshot) return false;
+        this.state = this.shelterTestSnapshot;
+        this.shelterTestSnapshot = null;
+        Storage.temporary = false;
+        return true;
+    },
 
     newGame() {
+        this.endShelterTest();
         const character = Character.generate();
         this.state = {
             character,
@@ -44,6 +88,7 @@ const GameEngine = {
     },
 
     loadGame() {
+        this.endShelterTest();
         const saved = Storage.loadGame();
         if (saved) {
             this.state = saved;

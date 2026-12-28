@@ -155,6 +155,17 @@
 .upgrade-card.locked { opacity: 1; }
 .action-reason,.upgrade-locked { color: #d7b995; }
 .shelter-view { background: #253137; }
+.shelter-test-tools,.shelter-test-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 10px 14px; background: #263329; color: #e5dfce;
+}
+.shelter-test-tools p,.shelter-test-banner span { flex: 1 1 220px; }
+.shelter-test-tools button,.shelter-test-banner button {
+  min-height: 44px; padding: 7px 12px; border: 1px solid #778467;
+  border-radius: 4px; background: #394735; color: #eee9d8; cursor: pointer;
+}
+.shelter-test-banner { background: #493e29; border: 1px solid #937747; }
+.shelter-test-banner[hidden],.shelter-test-tools button[hidden] { display: none; }
 .shelter-stage {
   position: relative;
   height: clamp(300px, 62vh, 700px);

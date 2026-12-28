@@ -33,9 +33,14 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
     const check=async (expr,label)=>{if(!await ev(expr))throw Error('Failed: '+label);};
     const click=async label=>ev("Array.from(document.querySelectorAll('.shelter-prop-list button')).find(b=>b.textContent==="+JSON.stringify(label)+").click(); true");
     const action=async prefix=>ev("Array.from(document.querySelectorAll('.shelter-interaction-actions button')).find(b=>b.textContent.startsWith("+JSON.stringify(prefix)+")).click(); true");
+    await ev("document.querySelector('.shelter-test-start').click(); true");
+    await check("!!GameEngine.shelterTestSnapshot && !document.querySelector('.shelter-test-banner').hidden",'test mode started');
+    await ev("document.querySelector('.shelter-test-refill').click(); document.querySelector('.shelter-test-banner button').click(); true");
+    await check("!GameEngine.shelterTestSnapshot && document.querySelector('.shelter-test-banner').hidden",'test mode restored');
     if(width===1366){
+     const rect=await ev("document.querySelector('.shelter-stage canvas').getBoundingClientRect().toJSON()");
      for(const type of ['mousePressed','mouseReleased'])
-      await send('Input.dispatchMouseEvent',{type,x:670,y:310,button:'left',clickCount:1});
+      await send('Input.dispatchMouseEvent',{type,x:rect.x+352,y:rect.y+187,button:'left',clickCount:1});
      await check("document.querySelector('.shelter-interaction').open && document.querySelector('.shelter-interaction h3').textContent==='Sleeping area'",'3D bed picking');
      await ev("document.querySelector('.shelter-close').click(); true");
     }

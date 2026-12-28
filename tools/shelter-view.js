@@ -6,6 +6,11 @@ export function createShelterViewer(loadAsset) {
   const element = document.createElement('section');
   element.className = 'world-panel shelter-view';
   element.innerHTML = `
+    <div class="shelter-test-tools">
+      <p>Try shelter upgrades with temporary materials. Your normal save stays unchanged.</p>
+      <button type="button" class="shelter-test-start">Start shelter test</button>
+      <button type="button" class="shelter-test-refill" hidden>Refill test supplies &amp; AP</button>
+    </div>
     <div class="shelter-stage">
       <div class="shelter-view-label">Shelter / cutaway</div>
       <button type="button" class="shelter-reset">Reset view</button>
@@ -26,6 +31,31 @@ export function createShelterViewer(loadAsset) {
     </div>`;
   const stage = element.querySelector('.shelter-stage');
   const status = element.querySelector('.shelter-status');
+  const banner=document.createElement('div');
+  banner.className='shelter-test-banner';
+  banner.hidden=true;
+  banner.innerHTML='<span>Shelter test active · Changes will be discarded</span><button type="button">Exit test and restore save</button>';
+  document.querySelector('.main-content')?.prepend(banner);
+  function syncTestControls() {
+    const active=!!GameEngine.shelterTestSnapshot;
+    banner.hidden=!active;
+    element.querySelector('.shelter-test-start').hidden=active;
+    element.querySelector('.shelter-test-refill').hidden=!active;
+  }
+  function refreshTest() {
+    syncTestControls();
+    UI.showScreen('shelter');
+    syncState();
+  }
+  element.querySelector('.shelter-test-start').addEventListener('click',()=>{
+    if (GameEngine.startShelterTest()) refreshTest();
+  });
+  element.querySelector('.shelter-test-refill').addEventListener('click',()=>{
+    if (GameEngine.refillShelterTest()) { UI.updateTopBar(); UI.renderShelter(); }
+  });
+  banner.querySelector('button').addEventListener('click',()=>{
+    if (GameEngine.endShelterTest()) refreshTest();
+  });
   const dialog = document.createElement('dialog');
   dialog.className = 'shelter-interaction';
   dialog.innerHTML = `<div class="shelter-interaction-head"><h3></h3>
@@ -392,7 +422,9 @@ export function createShelterViewer(loadAsset) {
   reset();
   return {
     element,
+    syncTestControls,
     activate() {
+      syncTestControls();
       if (!active) {active=true; last=0; init(); resize(); request();}
       if (ready) syncState();
     },

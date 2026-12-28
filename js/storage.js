@@ -4,8 +4,10 @@
 
 const Storage = {
     SAVE_KEY: "project_resurgence_save",
+    temporary: false,
 
     saveGame(state) {
+        if (this.temporary) return true;
         try {
             const serialized = JSON.stringify(state);
             localStorage.setItem(this.SAVE_KEY, serialized);
@@ -41,6 +43,7 @@ const Storage = {
     },
 
     deleteSave() {
+        if (this.temporary) return;
         localStorage.removeItem(this.SAVE_KEY);
     }
 };

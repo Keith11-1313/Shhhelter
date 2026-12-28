@@ -254,6 +254,27 @@ const tests = {
         GameEngine.adjustStress(-10);
         assert.equal(c.stress, 0);
     },
+    '13': () => {
+        const { GameEngine, Storage, Character, DATA, localStorage } = createGame();
+        const original = GameEngine.newGame();
+        const saved = localStorage.getItem(Storage.SAVE_KEY);
+        assert.equal(GameEngine.startShelterTest(), true);
+        assert.equal(GameEngine.startShelterTest(), false);
+        for (const upgrade of Object.values(DATA.shelterUpgrades)) {
+            assert.equal(Character.canAfford(GameEngine.state.character, upgrade.cost), true);
+        }
+        assert.equal(GameEngine.patchWindow(2).success, true);
+        assert.equal(GameEngine.buildUpgrade('improvised_bench').success, true);
+        assert.equal(GameEngine.refillShelterTest(), true);
+        assert.equal(GameEngine.state.ap, GameEngine.state.maxAP);
+        Storage.deleteSave();
+        assert.equal(localStorage.getItem(Storage.SAVE_KEY), saved);
+        assert.equal(GameEngine.endShelterTest(), true);
+        assert.equal(GameEngine.state, original);
+        assert.equal(GameEngine.state.shelter.windowsPatched, 0);
+        assert.equal(Storage.temporary, false);
+        assert.equal(localStorage.getItem(Storage.SAVE_KEY), saved);
+    },
     '12': () => {
         const { GameEngine, Character, Storage } = createGame();
         const state = GameEngine.newGame();
