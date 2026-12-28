@@ -163,6 +163,12 @@ const GameEngine = {
         this.state.timeOfDay = this.state.ap <= this.state.maxAP / 2 ? "night" : "day";
     },
 
+    adjustStress(amount) {
+        const character = this.state.character;
+        character.stress = Math.max(0, Math.min(100, (character.stress || 0) + amount));
+        return character.stress;
+    },
+
     spendAP(cost) {
         if (this.state.ap < cost) return false;
         this.state.ap -= cost;
@@ -238,6 +244,7 @@ const GameEngine = {
 
         this.state.character.health = Math.min(this.state.character.maxHealth, this.state.character.health + healthGain);
         Character.applySanityChange(this.state.character, sanityGain);
+        this.adjustStress(-10);
 
         const logText = `Day ${this.state.day}: Rested for a while. (+${healthGain} Health, +${sanityGain} Sanity)`;
         this.addLog(logText);
@@ -288,6 +295,7 @@ const GameEngine = {
 
         // Starvation
         if (this.state.character.hunger <= 0) {
+            this.adjustStress(5);
             Character.applyDamage(this.state.character, 10);
             Character.applySanityChange(this.state.character, -5);
             this.addLog(`Night ${this.state.day}: Your stomach cramps with hunger. You're wasting away. (-10 Health, -5 Sanity)`);
@@ -295,9 +303,15 @@ const GameEngine = {
 
         // Dehydration
         if (this.state.character.thirst <= 0) {
+            this.adjustStress(5);
             Character.applyDamage(this.state.character, 15);
             Character.applySanityChange(this.state.character, -3);
             this.addLog(`Night ${this.state.day}: Dehydration sets in. Your lips crack, your head pounds. (-15 Health, -3 Sanity)`);
+        }
+
+        if ((this.state.character.stress || 0) >= 70) {
+            Character.applySanityChange(this.state.character, -2);
+            this.addLog(`Night ${this.state.day}: High stress reduced Sanity by 2.`);
         }
 
         // Window exposure
@@ -562,6 +576,7 @@ const GameEngine = {
 
         } else {
             result.outcome = "failure";
+            this.adjustStress(5);
 
             if (choice.failDamage) {
                 Character.applyDamage(this.state.character, choice.failDamage);

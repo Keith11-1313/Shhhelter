@@ -228,6 +228,31 @@ const tests = {
         GameEngine.endDay();
         assert.equal(GameEngine.state.timeOfDay, 'day');
         assert.equal(GameEngine.state.ap, GameEngine.state.maxAP);
+    },
+    '10': () => {
+        const { DATA, GameEngine, Math } = createGame();
+        const state = GameEngine.newGame();
+        const c = state.character;
+        c.stress = 65;
+        c.hunger = 0;
+        c.thirst = 0;
+        c.sanity = 100;
+        state.shelter.windowsPatched = state.shelter.maxWindows;
+        state.shelter.raidRisk = 0;
+        DATA.nightEvents = [{ text: 'Test' }];
+        Math.random = () => 0.99;
+        GameEngine.endDay();
+        assert.equal(c.stress, 75);
+        assert.equal(c.sanity, 90);
+        GameEngine.rest();
+        assert.equal(c.stress, 65);
+        DATA.encounters.test = { choices: [{ id: 'test' }] };
+        c.stress = 98;
+        GameEngine.resolveEncounterChoice('pharmacy', 'test', 'test');
+        assert.equal(c.stress, 100);
+        c.stress = 1;
+        GameEngine.adjustStress(-10);
+        assert.equal(c.stress, 0);
     }
 };
 
