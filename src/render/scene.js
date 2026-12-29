@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { world, isWallCell } from '../data/world.js';
 import { cameraSettings } from '../data/camera.js';
 import { performanceSettings } from '../data/performance.js';
+import { stressProfiles } from '../data/stress.js';
+import { createStressScene } from './stress-scene.js';
 
 export function createScene(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -78,6 +80,9 @@ export function createScene(container) {
   let width = 1;
   let height = 1;
   let indoors = false;
+  let stress = null;
+  let stressProfile = null;
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, performanceSettings.maxPixelRatio);
 
   function resize() {
     width = container.clientWidth || 1;
@@ -89,6 +94,7 @@ export function createScene(container) {
     camera.bottom = -half;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
+    stress?.resize(width, height);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
@@ -142,9 +148,28 @@ export function createScene(container) {
   }
   return {
     canvas: renderer.domElement, pick, render,
+    setStress(profile, scale = 1) {
+      if (profile && !stressProfiles[profile]) throw new RangeError('Unknown stress profile');
+      if (stressProfile !== profile) {
+        stress?.dispose();
+        stress = profile ? createStressScene(profile) : null;
+        stressProfile = profile;
+        stress?.resize(width, height);
+      }
+      const cap = profile ? stressProfiles[profile].pixelCap : performanceSettings.maxPixelRatio;
+      const ratio = Math.min(window.devicePixelRatio || 1, cap) * (profile ? scale : 1);
+      if (ratio !== pixelRatio) {
+        pixelRatio = ratio;
+        renderer.setPixelRatio(ratio);
+        renderer.setSize(width, height, false);
+      }
+    },
+    renderStress(seconds) { return stress.render(renderer, seconds); },
+    get pixelRatio() { return pixelRatio; },
     worldPerPixel(view) { return cameraSettings.viewHeight / height / view.zoom / Math.SQRT1_2; },
     dispose() {
       observer.disconnect();
+      stress?.dispose();
       scene.traverse(object => { if (object.geometry) object.geometry.dispose(); });
       for (const mat of materials.values()) mat.dispose();
       renderer.dispose();

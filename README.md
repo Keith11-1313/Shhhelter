@@ -53,3 +53,11 @@ Use Q and E or the rotate buttons to turn the camera. Drag to pan, scroll to zoo
 The browser preview verified mouse vehicle entry and exit, house entry, keyboard rotation and wall cycling. Screenshots were checked at 390 × 844 and 844 × 390. Physical touch, multitouch and target-device performance remain unverified. Phase 1 acceptance is pending those checks.
 
 Automated tests cover walkable-cell reachability, blocked cells, interaction approaches, redirecting while walking and camera state. Run `npm test`, `npm run build` and `npm run smoke` to repeat the automated checks.
+
+## Phase 2 stress test
+
+Select **Stress test** in the game, choose the phone or laptop workload and a resolution scale, then select **Start 30s sample**. Keep the tab visible. **Save result** downloads the completed sample as JSON.
+
+The phone workload uses a pixel ratio capped at 1 and the laptop workload caps it at 1.5. The 75% option scales that ratio. For comparison with the plan, start at 100%. A sample has a 1-second warmup followed by 30 seconds of frame timing. Hidden tabs or frame gaps over 250 ms invalidate the sample. The displayed target check allows 0.5 fps for refresh-rate rounding.
+
+The full block is kept in view for repeatable counts. The workloads deliberately split static instances into batches to exercise draw-call limits. Six dummies move along the roads. See [PHASE_2_REPORT.md](PHASE_2_REPORT.md) for measured results and remaining device checks.

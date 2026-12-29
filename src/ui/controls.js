@@ -1,6 +1,6 @@
 import { cameraSettings } from '../data/camera.js';
 
-export function bindControls({ canvas, scene, view, movement, setHighlight, showTip, buttons }) {
+export function bindControls({ canvas, scene, view, movement, setHighlight, showTip, buttons, isEnabled = () => true }) {
   const pointers = new Map();
   let touchSelected = null;
   let gesture = null;
@@ -99,7 +99,7 @@ export function bindControls({ canvas, scene, view, movement, setHighlight, show
   on(buttons.walls, 'click', () => { buttons.walls.textContent = 'Walls: ' + view.cycleWalls(); });
   on(buttons.run, 'click', toggleRun);
   on(window, 'keydown', event => {
-    if (event.repeat) return;
+    if (event.repeat || !isEnabled()) return;
     if (event.code === 'KeyQ') rotate(-1);
     if (event.code === 'KeyE') rotate(1);
     if (event.key === 'Shift') toggleRun();

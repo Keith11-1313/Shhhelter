@@ -67,3 +67,35 @@ button[aria-pressed="true"] { background: #6d5931; }
   #hint { display: none; }
   #controls { bottom: 8px; }
 }
+#stress-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+}
+#hint { top: 64px; }
+#stress-panel {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  width: min(300px, calc(100% - 24px));
+  padding: 14px;
+  border: 1px solid #46605e;
+  border-radius: 8px;
+  background: #203033;
+}
+#stress-panel label { display: grid; gap: 4px; margin-top: 10px; }
+#stress-panel select {
+  color: #e3eeea;
+  background: #35484b;
+  border: 1px solid #607579;
+  border-radius: 5px;
+  padding: 7px;
+  font: inherit;
+}
+#stress-resolution { display: block; margin-top: 8px; }
+#stress-status { line-height: 1.4; }
+button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 600px) {
+  #stress-toggle { top: 6px; right: 6px; }
+  #stress-panel { top: 100px; right: 6px; }
+}
