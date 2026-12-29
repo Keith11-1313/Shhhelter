@@ -9,7 +9,7 @@
   <body>
     <main id="game" aria-label="Shhhelter scene"></main>
     <aside id="performance" aria-label="Performance metrics">
-      <strong>Shhhelter · Phase 0</strong>
+      <strong>Shhhelter · Phase 1</strong>
       <dl>
         <dt>FPS</dt><dd id="fps">—</dd>
         <dt>Draw calls</dt><dd id="calls">—</dd>
@@ -17,6 +17,20 @@
         <dt>Load time</dt><dd id="load">—</dd>
       </dl>
     </aside>
+    <nav id="controls" aria-label="Camera and movement controls">
+      <button id="left" aria-label="Rotate left">↶</button>
+      <button id="right" aria-label="Rotate right">↷</button>
+      <button id="center">Recenter</button>
+      <button id="walls">Walls: cutaway</button>
+      <button id="run" aria-pressed="false">Run off</button>
+    </nav>
+    <p id="hint">Click or tap to walk · Drag to pan · Q / E to rotate · Shift to run</p>
+    <div id="tip" hidden></div>
+    <section id="interaction" role="dialog" aria-label="Vehicle interaction" hidden>
+      <strong id="interaction-title"></strong>
+      <button id="interaction-primary"></button>
+      <button id="interaction-close">Close</button>
+    </section>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
