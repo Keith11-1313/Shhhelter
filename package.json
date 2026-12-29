@@ -1,0 +1,19 @@
+{
+  "name": "shhhelter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build && node tools/build-offline.js",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "smoke": "node tools/smoke-preview.js"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
