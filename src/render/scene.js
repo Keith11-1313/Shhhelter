@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { world, isWallCell } from '../data/world.js';
 import { cameraSettings } from '../data/camera.js';
 import { performanceSettings } from '../data/performance.js';
-import { stressProfiles } from '../data/stress.js';
+import { stressProfiles, stressPixelRatio } from '../data/stress.js';
 import { createStressScene } from './stress-scene.js';
 
 export function createScene(container) {
@@ -156,8 +156,9 @@ export function createScene(container) {
         stressProfile = profile;
         stress?.resize(width, height);
       }
-      const cap = profile ? stressProfiles[profile].pixelCap : performanceSettings.maxPixelRatio;
-      const ratio = Math.min(window.devicePixelRatio || 1, cap) * (profile ? scale : 1);
+      const ratio = profile
+        ? stressPixelRatio(stressProfiles[profile], window.devicePixelRatio, scale)
+        : Math.min(window.devicePixelRatio || 1, performanceSettings.maxPixelRatio);
       if (ratio !== pixelRatio) {
         pixelRatio = ratio;
         renderer.setPixelRatio(ratio);
