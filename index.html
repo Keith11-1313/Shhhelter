@@ -9,7 +9,7 @@
   <body>
     <main id="game" aria-label="Shhhelter scene"></main>
     <aside id="performance" aria-label="Performance metrics">
-      <strong>Shhhelter · Phase 0</strong>
+      <strong>Shhhelter · Phase 2</strong>
       <dl>
         <dt>FPS</dt><dd id="fps">—</dd>
         <dt>Draw calls</dt><dd id="calls">—</dd>
@@ -17,6 +17,40 @@
         <dt>Load time</dt><dd id="load">—</dd>
       </dl>
     </aside>
+    <nav id="controls" aria-label="Camera and movement controls">
+      <button id="left" aria-label="Rotate left">↶</button>
+      <button id="right" aria-label="Rotate right">↷</button>
+      <button id="center">Recenter</button>
+      <button id="walls">Walls: cutaway</button>
+      <button id="run" aria-pressed="false">Run off</button>
+    </nav>
+    <p id="hint">Click or tap to walk · Drag to pan · Q / E to rotate · Shift to run</p>
+    <button id="stress-toggle" aria-pressed="false">Stress test</button>
+    <section id="stress-panel" aria-label="Performance stress test" hidden>
+      <strong>Town stress test</strong>
+      <label>Workload
+        <select id="stress-profile">
+          <option value="mobile">Phone · 30 fps</option>
+          <option value="laptop">Laptop · 60 fps</option>
+        </select>
+      </label>
+      <label>Resolution scale
+        <select id="stress-scale">
+          <option value="1">100%</option>
+          <option value="0.75">75%</option>
+        </select>
+      </label>
+      <small id="stress-resolution"></small>
+      <p id="stress-status" role="status">Ready.</p>
+      <button id="stress-run">Start 30s sample</button>
+      <button id="stress-save" disabled>Save result</button>
+    </section>
+    <div id="tip" hidden></div>
+    <section id="interaction" role="dialog" aria-label="Vehicle interaction" hidden>
+      <strong id="interaction-title"></strong>
+      <button id="interaction-primary"></button>
+      <button id="interaction-close">Close</button>
+    </section>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

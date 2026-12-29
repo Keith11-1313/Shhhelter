@@ -15,3 +15,87 @@ canvas { display: block; }
 }
 dl { display: grid; grid-template-columns: auto auto; gap: 4px 18px; margin: 8px 0 0; }
 dd { text-align: right; margin: 0; }
+[hidden] { display: none !important; }
+canvas { touch-action: none; width: 100%; height: 100%; }
+#controls, #interaction, #tip, #hint {
+  position: fixed;
+  background: #203033;
+  border: 1px solid #46605e;
+  border-radius: 8px;
+}
+#controls {
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+}
+button {
+  color: #e3eeea;
+  background: #35484b;
+  border: 1px solid #607579;
+  border-radius: 5px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid #ffdf86; }
+button[aria-pressed="true"] { background: #6d5931; }
+#hint { top: 12px; right: 12px; padding: 8px; max-width: 42%; pointer-events: none; }
+#tip { padding: 5px 9px; pointer-events: none; z-index: 2; }
+#interaction {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: max-content;
+  max-width: 90%;
+}
+#interaction strong { width: 100%; }
+@media (max-width: 600px) {
+  #performance { top: 6px; left: 6px; padding: 7px 9px; font-size: 11px; }
+  #hint { display: none; }
+  #controls { bottom: 8px; }
+}
+#stress-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+}
+#hint { top: 64px; }
+#stress-panel {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  width: min(300px, calc(100% - 24px));
+  padding: 14px;
+  border: 1px solid #46605e;
+  border-radius: 8px;
+  background: #203033;
+}
+#stress-panel label { display: grid; gap: 4px; margin-top: 10px; }
+#stress-panel select {
+  color: #e3eeea;
+  background: #35484b;
+  border: 1px solid #607579;
+  border-radius: 5px;
+  padding: 7px;
+  font: inherit;
+}
+#stress-resolution { display: block; margin-top: 8px; }
+#stress-status { line-height: 1.4; }
+button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 600px) {
+  #stress-toggle { top: 6px; right: 6px; }
+  #stress-panel { top: 100px; right: 6px; }
+}

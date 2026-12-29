@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { join, relative, sep } from 'node:path';
 
 const root = 'dist';
+const basePath = process.env.GITHUB_PAGES === 'true' ? '/Shhhelter/' : '/';
 async function listFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
@@ -17,10 +18,10 @@ const files = (await listFiles(root)).sort();
 const hash = createHash('sha256');
 for (const file of files) hash.update(await readFile(file));
 const cache = 'shhhelter-' + hash.digest('hex').slice(0, 12);
-const urls = files.map(file => '/' + relative(root, file).split(sep).join('/'));
+const urls = files.map(file => basePath + relative(root, file).split(sep).join('/'));
 await writeFile(join(root, 'sw.js'), `
 const CACHE = ${JSON.stringify(cache)};
-const FILES = ${JSON.stringify(['/', ...urls])};
+const FILES = ${JSON.stringify([basePath, ...urls])};
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
