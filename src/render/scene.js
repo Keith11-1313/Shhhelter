@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { world, isWallCell } from '../data/world.js';
+import { isWallCell } from '../data/world.js';
 import { cameraSettings } from '../data/camera.js';
 import { performanceSettings } from '../data/performance.js';
 import { stressProfiles, stressPixelRatio } from '../data/stress.js';

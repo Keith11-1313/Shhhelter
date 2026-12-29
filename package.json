@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.23.0"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node tools/build-offline.js",
     "preview": "vite preview --host 0.0.0.0",
+    "lint": "eslint . --max-warnings=0",
+    "check:assets": "node tools/check-assets.js",
     "test": "node --test",
     "smoke": "node tools/smoke-preview.js"
   },
@@ -14,6 +19,9 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "vite": "^8.4.6"
   }
 }
